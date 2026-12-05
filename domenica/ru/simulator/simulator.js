@@ -22,35 +22,115 @@ const palette = [
 ];
 
 const parts = {
-  body: "Корпус",
-  arms: "Подлокотники",
-  back: "Спинка",
-  seat: "Сидушки",
-  pillows: "Подушки"
+  "seatL": "Левое сиденье",
+  "seatR": "Правое сиденье",
+  "baseL": "Корпус слева",
+  "baseR": "Корпус справа",
+  "arm": "Подлокотник",
+  "backL": "Левая спинка",
+  "backR": "Правая спинка",
+  "pinkL": "Малая подушка слева",
+  "pinkR": "Малая подушка справа",
+  "sideRear": "Задняя боковая подушка",
+  "sideFront": "Передняя боковая подушка"
 };
 
+// Visible upholstery boundaries in source-photo pixels (1800 × 1201).
 const masks = {
-  back: [
-    [[690, 720], [995, 710], [1010, 860], [690, 860]],
-    [[1000, 715], [1245, 720], [1270, 875], [1000, 875]],
-    [[1250, 720], [1470, 705], [1515, 880], [1260, 900]]
+  baseL: [
+    [1005,982], [1002,980], [996,982], [967,981], [617,985], [602,983], [602,1047],
+    [870,1047], [1003,1045], [1003,1001]
   ],
-  seat: [
-    [[690, 840], [1000, 840], [1015, 1010], [690, 1015]],
-    [[1000, 845], [1260, 845], [1490, 900], [1495, 1020], [1010, 1015]]
+  baseR: [
+    [1011,1042], [1010,1068], [1018,1118], [1023,1123], [1075,1121], [1222,1123], [1461,1123],
+    [1463,1120], [1463,1047], [1458,1045], [1017,1046]
   ],
-  body: [
-    [[690, 970], [1010, 970], [1010, 1100], [690, 1095]],
-    [[1010, 970], [1495, 970], [1510, 1100], [1010, 1100]]
+  arm: [
+    [1459,871], [1451,877], [1452,878], [1443,887], [1440,895], [1440,904], [1438,906],
+    [1436,904], [1435,897], [1430,908], [1426,912], [1423,930], [1426,932], [1424,934],
+    [1414,934], [1423,938], [1428,938], [1456,957], [1461,962], [1463,967], [1463,1026],
+    [1465,1028], [1465,1039], [1463,1041], [1463,1045], [1465,1047], [1465,1120], [1467,1118],
+    [1526,1119], [1529,1115], [1533,1118], [1537,1112], [1537,897], [1534,891], [1517,883],
+    [1512,885], [1500,880], [1498,877], [1492,876], [1489,873]
   ],
-  arms: [
-    [[640, 835], [705, 830], [735, 1045], [665, 1045]],
-    [[1490, 820], [1550, 825], [1555, 1080], [1495, 1065]]
+  seatL: [
+    [602,907], [601,977], [603,982], [996,980], [1004,978], [1002,964], [1002,927],
+    [1004,919], [1002,917], [1002,909], [988,859], [985,855], [947,851], [688,852],
+    [684,848], [685,846], [678,842], [678,839], [676,844], [671,844], [632,872],
+    [613,891], [607,900], [606,899]
   ],
-  pillows: [
-    [[1060, 735], [1140, 720], [1215, 800], [1160, 855], [1070, 830]],
-    [[1135, 720], [1235, 725], [1260, 810], [1200, 860], [1145, 820]],
-    [[1250, 715], [1370, 700], [1480, 735], [1510, 860], [1430, 900], [1300, 860]]
+  seatR: [
+    [995,729], [995,848], [992,851], [969,849], [948,850], [967,850], [985,853],
+    [990,859], [993,874], [998,887], [1004,909], [1004,917], [1006,919], [1004,927],
+    [1005,979], [1007,982], [1005,1001], [1005,1045], [1009,1057], [1009,1067], [1009,1042],
+    [1011,1040], [1017,1044], [1461,1044], [1463,1039], [1463,1028], [1461,1026], [1461,967],
+    [1456,959], [1430,941], [1423,940], [1412,934], [1402,935], [1399,939], [1394,939],
+    [1395,940], [1393,942], [1370,947], [1365,950], [1361,950], [1357,945], [1352,947],
+    [1346,942], [1346,938], [1342,938], [1321,912], [1313,905], [1298,896], [1290,893],
+    [1288,895], [1281,893], [1279,891], [1281,888], [1280,885], [1276,885], [1274,883],
+    [1275,876], [1271,878], [1268,875], [1244,875], [1235,871], [1209,866], [1206,869],
+    [1195,867], [1174,867], [1167,869], [1146,868], [1144,865], [1142,869], [1137,869],
+    [1131,864], [1123,864], [1113,860], [1086,861], [1079,860], [1077,858], [1079,856],
+    [1086,856], [1061,856], [1053,854], [1043,855], [1041,853], [1007,856], [1005,854],
+    [997,854], [995,852], [997,831], [997,728]
+  ],
+  backL: [
+    [690,753], [690,776], [688,779], [688,821], [686,823], [686,838], [688,840],
+    [683,843], [687,846], [686,848], [688,850], [946,850], [948,848], [969,847],
+    [980,849], [993,848], [994,730], [987,724], [972,722], [948,724], [937,722],
+    [908,722], [898,724], [896,722], [871,723], [843,721], [829,723], [797,723],
+    [791,721], [778,721], [772,723], [758,721], [748,723], [739,721], [727,721],
+    [725,723], [703,723], [698,741], [696,743], [694,742], [695,746], [692,748]
+  ],
+  backR: [
+    [997,852], [1005,852], [1007,854], [1020,852], [1040,852], [1047,845], [1056,815],
+    [1063,801], [1064,788], [1075,755], [1075,749], [1078,740], [1081,737], [1086,737],
+    [1101,743], [1115,745], [1159,745], [1166,742], [1182,740], [1185,743], [1185,748],
+    [1187,751], [1204,753], [1227,753], [1239,749], [1259,746], [1273,741], [1275,743],
+    [1275,747], [1270,758], [1266,762], [1264,778], [1260,787], [1262,792], [1262,789],
+    [1277,768], [1274,764], [1297,744], [1295,739], [1295,729], [1290,725], [1260,722],
+    [1240,724], [1238,722], [1199,723], [1192,721], [1165,721], [1160,723], [1156,721],
+    [1149,723], [1124,722], [1120,724], [1113,722], [1109,724], [1101,721], [1047,721],
+    [1004,724], [999,728], [999,831]
+  ],
+  sideRear: [
+    [1387,727], [1380,729], [1366,724], [1360,727], [1353,721], [1338,721], [1329,725],
+    [1325,722], [1319,724], [1316,732], [1314,732], [1276,764], [1279,768], [1264,789],
+    [1256,811], [1256,844], [1252,846], [1252,874], [1268,873], [1272,876], [1274,873],
+    [1272,871], [1276,865], [1284,869], [1286,867], [1289,855], [1303,838], [1308,829],
+    [1323,813], [1349,780], [1345,777], [1352,771], [1354,763], [1360,760], [1362,749],
+    [1368,745], [1373,747], [1375,745], [1373,743], [1375,741], [1374,739], [1381,736],
+    [1379,733], [1382,730], [1389,730]
+  ],
+  sideFront: [
+    [1522,759], [1515,759], [1508,756], [1483,756], [1478,753], [1470,753], [1467,751],
+    [1452,749], [1447,745], [1448,744], [1439,740], [1432,729], [1428,727], [1396,725],
+    [1389,727], [1391,729], [1389,732], [1382,732], [1381,733], [1383,736], [1376,739],
+    [1377,741], [1375,743], [1377,745], [1373,749], [1371,747], [1364,749], [1362,760],
+    [1358,764], [1356,763], [1354,771], [1347,777], [1351,780], [1325,813], [1310,829],
+    [1305,838], [1291,855], [1288,867], [1284,871], [1276,867], [1274,871], [1277,876],
+    [1276,883], [1280,883], [1283,888], [1281,891], [1285,893], [1290,891], [1313,903],
+    [1323,912], [1341,935], [1348,938], [1348,942], [1350,944], [1354,945], [1357,943],
+    [1362,947], [1361,948], [1393,940], [1392,939], [1394,937], [1399,937], [1398,936],
+    [1402,933], [1413,933], [1416,931], [1424,932], [1421,930], [1424,912], [1435,895],
+    [1438,898], [1438,904], [1438,895], [1443,884], [1460,868], [1477,866], [1473,864],
+    [1464,864], [1462,862], [1498,817], [1509,797], [1515,775], [1518,771], [1520,773],
+    [1520,790], [1525,767]
+  ],
+  pinkR: [
+    [1273,743], [1259,748], [1239,751], [1227,755], [1204,755], [1197,753], [1186,753],
+    [1184,755], [1181,753], [1182,765], [1178,780], [1171,792], [1170,801], [1161,825],
+    [1156,830], [1156,840], [1153,846], [1153,854], [1146,866], [1171,867], [1174,865],
+    [1195,865], [1206,867], [1209,864], [1249,873], [1251,871], [1250,846], [1253,843],
+    [1254,844], [1254,811], [1261,793], [1258,787], [1262,778], [1264,762], [1272,750]
+  ],
+  pinkL: [
+    [1081,739], [1067,784], [1065,801], [1058,815], [1054,831], [1051,835], [1050,843],
+    [1042,852], [1086,854], [1088,856], [1086,858], [1079,858], [1086,859], [1113,858],
+    [1123,862], [1131,862], [1137,867], [1142,867], [1142,865], [1148,861], [1151,854],
+    [1151,846], [1154,840], [1154,830], [1159,825], [1168,801], [1169,792], [1176,780],
+    [1180,765], [1179,753], [1181,751], [1184,753], [1185,752], [1183,743], [1166,744],
+    [1159,747], [1115,747], [1101,745], [1086,739]
   ]
 };
 
@@ -58,10 +138,10 @@ const imageUrl = function(code) { return "/domenica/media/alba/" + code + ".webp
 const defaultCode = "407";
 const stateKey = "domenica-photo-simulator-v1";
 let selectedCode = defaultCode;
-let activePart = "seat";
+let activePart = "seatL";
 let hoveredPart = "";
 let renderVersion = 0;
-let assignments = { body: defaultCode, arms: defaultCode, back: defaultCode, seat: defaultCode, pillows: defaultCode };
+const assignments = Object.fromEntries(Object.keys(parts).map(part => [part, defaultCode]));
 const textures = {};
 const canvas = document.getElementById("sofa-canvas");
 const context = canvas.getContext("2d");
@@ -84,23 +164,17 @@ function setText(node, value) {
   if (node) node.textContent = value;
 }
 function readState() {
+  const legacy = { body: ["baseL", "baseR"], arms: ["arm"], back: ["backL", "backR"], seat: ["seatL", "seatR"], pillows: ["pinkL", "pinkR", "sideRear", "sideFront"] };
   try {
-    const params = new URLSearchParams(location.search);
-    const look = params.get("look");
-    if (look) {
-      look.split(",").forEach(function(pair) {
-        const bits = pair.split(":");
-        if (parts[bits[0]] && getFabric(bits[1])) assignments[bits[0]] = bits[1];
-      });
-      return;
+    const look = new URLSearchParams(location.search).get("look");
+    const saved = look ? Object.fromEntries(look.split(",").map(pair => pair.split(":"))) :
+      JSON.parse(localStorage.getItem(stateKey) || "{}")?.assignments;
+    for (const [key, code] of Object.entries(saved || {})) {
+      if (!palette.some(fabric => fabric.code === code)) continue;
+      const targets = Object.hasOwn(parts, key) ? [key] : Object.hasOwn(legacy, key) ? legacy[key] : [];
+      for (const part of targets) assignments[part] = code;
     }
-    const saved = JSON.parse(localStorage.getItem(stateKey) || "null");
-    if (saved && saved.assignments) {
-      Object.keys(parts).forEach(function(part) {
-        if (getFabric(saved.assignments[part])) assignments[part] = saved.assignments[part];
-      });
-    }
-  } catch (error) {}
+  } catch {}
 }
 function writeState() {
   try { localStorage.setItem(stateKey, JSON.stringify({ assignments: assignments })); } catch (error) {}
@@ -128,30 +202,26 @@ function tracePolygon(poly) {
   poly.slice(1).forEach(function(point) { context.lineTo(point[0], point[1]); });
   context.closePath();
 }
-function tracePart(part) {
-  (masks[part] || []).forEach(tracePolygon);
-}
 function paintPart(part, fabric, version) {
   return loadTexture(fabric.code).then(function(texture) {
-    if (!texture || !baseImage.complete || version !== renderVersion) return;
+    if (!baseImage.naturalWidth || version !== renderVersion) return;
     context.save();
-    (masks[part] || []).forEach(function(poly) {
-      context.save();
-      tracePolygon(poly);
-      context.clip();
-      context.globalCompositeOperation = "color";
-      context.globalAlpha = .84;
-      context.fillStyle = fabric.hex;
-      context.fillRect(0, 0, canvas.width, canvas.height);
+    tracePolygon(masks[part]);
+    context.clip();
+    context.globalCompositeOperation = "color";
+    context.globalAlpha = .84;
+    context.fillStyle = fabric.hex;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    if (texture) {
       context.globalCompositeOperation = "multiply";
       context.globalAlpha = .24;
       const scale = Math.max(canvas.width / texture.naturalWidth, canvas.height / texture.naturalHeight);
       const width = texture.naturalWidth * scale;
       const height = texture.naturalHeight * scale;
       context.drawImage(texture, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
-      context.restore();
-    });
+    }
     context.restore();
+
   });
 }
 function drawFocus() {
@@ -163,14 +233,12 @@ function drawFocus() {
   context.strokeStyle = hoveredPart ? "#f0bd66" : "#c39d59";
   context.lineWidth = hoveredPart ? 6 : 3;
   context.setLineDash(hoveredPart ? [12, 7] : []);
-  (masks[focusPart] || []).forEach(function(poly) {
-    tracePolygon(poly);
-    context.stroke();
-  });
+  tracePolygon(masks[focusPart]);
+  context.stroke();
   context.restore();
 }
 function renderCanvas() {
-  if (!baseImage.complete) return;
+  if (!baseImage.naturalWidth) return;
   const version = ++renderVersion;
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.globalCompositeOperation = "source-over";
@@ -260,7 +328,7 @@ function updateFromForm() {
 }
 function resetAll() {
   Object.keys(parts).forEach(function(part) { assignments[part] = defaultCode; });
-  setActivePart("seat");
+  setActivePart("seatL");
   writeState();
   updateShareUrl();
   loadTexture(defaultCode).then(renderCanvas);
@@ -296,10 +364,7 @@ function pointInside(point, poly) {
   return inside;
 }
 function partAt(point) {
-  const order = ["pillows", "seat", "back", "arms", "body"];
-  return order.find(function(part) {
-    return (masks[part] || []).some(function(poly) { return pointInside(point, poly); });
-  });
+  return Object.keys(masks).find(part => pointInside(point, masks[part]));
 }
 function dropOnPart(part, code) {
   if (!part || !getFabric(code)) return;
@@ -318,14 +383,15 @@ canvas.addEventListener("click", function(event) {
   const part = partAt(pointForEvent(event));
   if (part) setActivePart(part);
 });
-canvas.addEventListener("mousemove", function(event) {
+function updateHover(event) {
   const nextPart = partAt(pointForEvent(event)) || "";
   if (nextPart === hoveredPart) return;
   hoveredPart = nextPart;
   canvas.style.cursor = nextPart ? "pointer" : "default";
   renderCanvas();
-});
-canvas.addEventListener("mouseleave", function() {
+}
+canvas.addEventListener("pointermove", updateHover);
+canvas.addEventListener("pointerleave", function() {
   if (!hoveredPart) return;
   hoveredPart = "";
   canvas.style.cursor = "default";
@@ -333,7 +399,8 @@ canvas.addEventListener("mouseleave", function() {
 });
 canvas.addEventListener("dragover", function(event) {
   event.preventDefault();
-  sofaWrap.classList.add("drop-ready");
+  updateHover(event);
+  sofaWrap.classList.toggle("drop-ready", Boolean(hoveredPart));
 });
 canvas.addEventListener("dragleave", function() { sofaWrap.classList.remove("drop-ready"); });
 canvas.addEventListener("drop", function(event) {

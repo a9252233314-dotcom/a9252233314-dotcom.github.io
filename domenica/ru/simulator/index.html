@@ -48,16 +48,22 @@
             </div>
           </div>
           <div class="sofa-wrap">
-            <canvas id="sofa-canvas" width="1800" height="1200" role="img" aria-label="Настоящая фотография современного дивана для выбора зоны обивки"></canvas>
+            <canvas id="sofa-canvas" width="1800" height="1201" role="img" aria-label="Настоящая фотография современного дивана для выбора зоны обивки"></canvas>
             <div class="zone-help">Перетащите ткань на часть дивана · свет и складки фото сохраняются</div>
           </div>
           <p class="photo-credit">Фото-основа: Max Vakhtbovych / Pexels · <a href="https://www.pexels.com/photo/modern-room-interior-with-sofa-at-home-6436741/" target="_blank" rel="noreferrer">источник</a></p>
           <div class="legend" aria-label="Зоны дивана">
-            <button class="part-button" data-part="body" type="button">Корпус</button>
-            <button class="part-button" data-part="arms" type="button">Подлокотники</button>
-            <button class="part-button" data-part="back" type="button">Спинка</button>
-            <button class="part-button is-active" data-part="seat" type="button">Сидушка</button>
-            <button class="part-button" data-part="pillows" type="button">Подушки</button>
+            <button class="part-button" data-part="seatL" type="button">Левое сиденье</button>
+            <button class="part-button" data-part="seatR" type="button">Правое сиденье</button>
+            <button class="part-button" data-part="baseL" type="button">Корпус слева</button>
+            <button class="part-button" data-part="baseR" type="button">Корпус справа</button>
+            <button class="part-button" data-part="arm" type="button">Подлокотник</button>
+            <button class="part-button" data-part="backL" type="button">Левая спинка</button>
+            <button class="part-button" data-part="backR" type="button">Правая спинка</button>
+            <button class="part-button" data-part="pinkL" type="button">Малая подушка слева</button>
+            <button class="part-button" data-part="pinkR" type="button">Малая подушка справа</button>
+            <button class="part-button" data-part="sideRear" type="button">Задняя боковая подушка</button>
+            <button class="part-button" data-part="sideFront" type="button">Передняя боковая подушка</button>
           </div>
         </section>
 
@@ -73,16 +79,22 @@
           <p class="apply-note">Можно также перетащить карточку ткани прямо на корпус, сидушку, спинку или подушки.</p>
           <div class="panel-title" style="margin-top:26px"><h3>По зонам</h3></div>
           <div class="inspector-list">
-            <button class="inspector-row is-active" data-part="seat" type="button"><i class="inspector-dot"></i><strong>Сидушка</strong><span class="inspector-code">407</span></button>
-            <button class="inspector-row" data-part="body" type="button"><i class="inspector-dot"></i><strong>Корпус</strong><span class="inspector-code">407</span></button>
-            <button class="inspector-row" data-part="arms" type="button"><i class="inspector-dot"></i><strong>Подлокотники</strong><span class="inspector-code">407</span></button>
-            <button class="inspector-row" data-part="back" type="button"><i class="inspector-dot"></i><strong>Спинка</strong><span class="inspector-code">407</span></button>
-            <button class="inspector-row" data-part="pillows" type="button"><i class="inspector-dot"></i><strong>Подушки</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="seatL" type="button"><i class="inspector-dot"></i><strong>Левое сиденье</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="seatR" type="button"><i class="inspector-dot"></i><strong>Правое сиденье</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="baseL" type="button"><i class="inspector-dot"></i><strong>Корпус слева</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="baseR" type="button"><i class="inspector-dot"></i><strong>Корпус справа</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="arm" type="button"><i class="inspector-dot"></i><strong>Подлокотник</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="backL" type="button"><i class="inspector-dot"></i><strong>Левая спинка</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="backR" type="button"><i class="inspector-dot"></i><strong>Правая спинка</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="pinkL" type="button"><i class="inspector-dot"></i><strong>Малая подушка слева</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="pinkR" type="button"><i class="inspector-dot"></i><strong>Малая подушка справа</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="sideRear" type="button"><i class="inspector-dot"></i><strong>Задняя боковая подушка</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="sideFront" type="button"><i class="inspector-dot"></i><strong>Передняя боковая подушка</strong><span class="inspector-code">407</span></button>
           </div>
         </aside>
       </section>
     </main>
   </div>
-  <script src="./simulator.js"></script>
+  <script src="./simulator.js?v=contours-2"></script>
 </body>
 </html>
