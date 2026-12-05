@@ -248,7 +248,7 @@ function buildShadingMap() {
   const lo = percentile(.01);
   const hi = Math.max(percentile(.99), lo + 1);
   const sampleIdx = (880 * w + 200) * 4;
-  debugLog("shading total=" + total + " lo=" + lo + " hi=" + hi +
+  debugShading("shading total=" + total + " lo=" + lo + " hi=" + hi +
     " seatLpx=" + px[sampleIdx] + "," + px[sampleIdx + 1] + "," + px[sampleIdx + 2] +
     " maskA=" + maskAlpha[sampleIdx + 3]);
 
@@ -265,7 +265,7 @@ function buildShadingMap() {
   out.width = w; out.height = h;
   out.getContext("2d").putImageData(outImage, 0, 0);
   shadingCanvas = out;
-  debugLog("shade@seatL=" + od[sampleIdx]);
+  debugShading("shade@seatL=" + od[sampleIdx] + " (floor=" + SHADING_FLOOR + ")");
 }
 function tracePolygonOn(ctx, poly) {
   ctx.beginPath();
@@ -353,7 +353,12 @@ function renderCanvas() {
   })).then(function() {
     if (version === renderVersion) {
       drawVisible();
-      debugLog("repainted v=" + version);
+      let pixel = "n/a";
+      try {
+        const p = context.getImageData(200, 880, 1, 1).data;
+        pixel = p[0] + "," + p[1] + "," + p[2];
+      } catch (error) { pixel = "err:" + error; }
+      debugLog("repainted v=" + version + " seatLpx=" + pixel);
     } else {
       debugLog("repaint v=" + version + " stale, current=" + renderVersion);
     }
@@ -533,6 +538,15 @@ function debugLog(msg) {
   debugLines.push(msg);
   if (debugLines.length > 12) debugLines.shift();
   debugEl.textContent = debugLines.join("\n");
+}
+// This one never scrolls away - it's the one line that actually answers the
+// "why does every fabric render pale" question, so it must survive.
+const debugShadingEl = document.getElementById("debug-shading");
+const shadingLines = [];
+function debugShading(msg) {
+  if (!debugShadingEl) return;
+  shadingLines.push(msg);
+  debugShadingEl.textContent = shadingLines.join("\n");
 }
 let touchDrag = null;
 function beginTouchDrag(event, code, card) {

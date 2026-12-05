@@ -50,7 +50,8 @@
           <div class="sofa-wrap">
             <canvas id="sofa-canvas" width="1240" height="1141" role="img" aria-label="Настоящая фотография современного дивана для выбора зоны обивки"></canvas>
             <div class="zone-help">Нажмите на часть дивана, чтобы применить ткань · свет и складки фото сохраняются</div>
-            <div id="debug-readout" style="position:absolute;top:6px;left:6px;right:6px;background:rgba(0,0,0,.72);color:#9f9;font:11px/1.4 monospace;padding:6px 8px;border-radius:6px;white-space:pre-wrap;z-index:50;pointer-events:none;">debug: ждёт касания…</div>
+            <div id="debug-shading" style="position:absolute;top:6px;left:6px;right:6px;background:rgba(160,0,0,.85);color:#fff;font:11px/1.4 monospace;padding:6px 8px;border-radius:6px;white-space:pre-wrap;z-index:51;pointer-events:none;">shading: ожидает загрузки фото…</div>
+            <div id="debug-readout" style="position:absolute;top:56px;left:6px;right:6px;background:rgba(0,0,0,.72);color:#9f9;font:11px/1.4 monospace;padding:6px 8px;border-radius:6px;white-space:pre-wrap;z-index:50;pointer-events:none;">debug: ждёт касания…</div>
           </div>
           <p class="photo-credit">Фото-основа: Max Vakhtbovych / Pexels · <a href="https://www.pexels.com/photo/modern-room-interior-with-sofa-at-home-6436741/" target="_blank" rel="noreferrer">источник</a></p>
           <button class="legend-toggle" id="legend-toggle" type="button" aria-expanded="false" aria-controls="zone-legend">
@@ -99,6 +100,6 @@
       </section>
     </main>
   </div>
-  <script src="./simulator.js?v=contours-10"></script>
+  <script src="./simulator.js?v=contours-11"></script>
 </body>
 </html>
