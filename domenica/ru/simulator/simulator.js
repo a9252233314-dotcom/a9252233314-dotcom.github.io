@@ -202,26 +202,94 @@ function tracePolygon(poly) {
   poly.slice(1).forEach(function(point) { context.lineTo(point[0], point[1]); });
   context.closePath();
 }
+// Fabric colors are reproduced by multiplying the flat swatch color onto a
+// "shading map": the photo's own luminance, stretched so its darkest fold
+// never drops below `SHADING_FLOOR`. Multiplying any color (black to white)
+// onto a map that never gets too dark reproduces that color faithfully while
+// keeping the photo's real folds and shadows - unlike blending the color
+// directly onto the photo, which drags every fabric toward the photo's own
+// mid-grey tone (dark fabrics look washed out, light fabrics look muddy).
+const SHADING_FLOOR = .78;
+let shadingCanvas = null;
+function buildShadingMap() {
+  const w = canvas.width, h = canvas.height;
+  const srcCanvas = document.createElement("canvas");
+  srcCanvas.width = w; srcCanvas.height = h;
+  const srcCtx = srcCanvas.getContext("2d");
+  srcCtx.drawImage(baseImage, 0, 0, w, h);
+  const px = srcCtx.getImageData(0, 0, w, h).data;
+
+  const maskCanvas = document.createElement("canvas");
+  maskCanvas.width = w; maskCanvas.height = h;
+  const maskCtx = maskCanvas.getContext("2d");
+  maskCtx.fillStyle = "#fff";
+  Object.keys(masks).forEach(function(part) {
+    tracePolygonOn(maskCtx, masks[part]);
+    maskCtx.fill();
+  });
+  const maskAlpha = maskCtx.getImageData(0, 0, w, h).data;
+
+  const hist = new Uint32Array(256);
+  let total = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    if (maskAlpha[i + 3] === 0) continue;
+    hist[Math.round(.3 * px[i] + .59 * px[i + 1] + .11 * px[i + 2])]++;
+    total++;
+  }
+  function percentile(p) {
+    const target = total * p;
+    let acc = 0;
+    for (let v = 0; v < 256; v++) {
+      acc += hist[v];
+      if (acc >= target) return v;
+    }
+    return 255;
+  }
+  const lo = percentile(.01);
+  const hi = Math.max(percentile(.99), lo + 1);
+
+  const outImage = srcCtx.createImageData(w, h);
+  const od = outImage.data;
+  for (let i = 0; i < px.length; i += 4) {
+    const lum = .3 * px[i] + .59 * px[i + 1] + .11 * px[i + 2];
+    const norm = Math.min(1, Math.max(0, (lum - lo) / (hi - lo)));
+    const shade = Math.round((SHADING_FLOOR + norm * (1 - SHADING_FLOOR)) * 255);
+    od[i] = od[i + 1] = od[i + 2] = shade;
+    od[i + 3] = 255;
+  }
+  const out = document.createElement("canvas");
+  out.width = w; out.height = h;
+  out.getContext("2d").putImageData(outImage, 0, 0);
+  shadingCanvas = out;
+}
+function tracePolygonOn(ctx, poly) {
+  ctx.beginPath();
+  ctx.moveTo(poly[0][0], poly[0][1]);
+  poly.slice(1).forEach(function(point) { ctx.lineTo(point[0], point[1]); });
+  ctx.closePath();
+}
 function paintPart(part, fabric, version) {
   return loadTexture(fabric.code).then(function(texture) {
     if (!baseImage.naturalWidth || version !== renderVersion) return;
     context.save();
     tracePolygon(masks[part]);
     context.clip();
-    context.globalCompositeOperation = "color";
-    context.globalAlpha = .84;
+    context.globalCompositeOperation = "source-over";
+    context.globalAlpha = 1;
+    context.drawImage(shadingCanvas, 0, 0);
+    context.globalCompositeOperation = "multiply";
+    context.globalAlpha = 1;
     context.fillStyle = fabric.hex;
     context.fillRect(0, 0, canvas.width, canvas.height);
     if (texture) {
       context.globalCompositeOperation = "multiply";
-      context.globalAlpha = .24;
+      context.globalAlpha = .15;
       const scale = Math.max(canvas.width / texture.naturalWidth, canvas.height / texture.naturalHeight);
       const width = texture.naturalWidth * scale;
       const height = texture.naturalHeight * scale;
       context.drawImage(texture, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     }
     context.restore();
-
   });
 }
 function drawFocus() {
@@ -239,6 +307,7 @@ function drawFocus() {
 }
 function renderCanvas() {
   if (!baseImage.naturalWidth) return;
+  if (!shadingCanvas) buildShadingMap();
   const version = ++renderVersion;
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.globalCompositeOperation = "source-over";
@@ -363,13 +432,41 @@ function pointInside(point, poly) {
   }
   return inside;
 }
-function partAt(point) {
-  return Object.keys(masks).find(part => pointInside(point, masks[part]));
+function distToSegment(point, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const lengthSq = dx * dx + dy * dy;
+  let t = lengthSq ? ((point.x - a[0]) * dx + (point.y - a[1]) * dy) / lengthSq : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(point.x - (a[0] + t * dx), point.y - (a[1] + t * dy));
+}
+function distToPoly(point, poly) {
+  let min = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    min = Math.min(min, distToSegment(point, poly[j], poly[i]));
+  }
+  return min;
+}
+// Finger taps on small zones (pillows, armrest) often land just outside the
+// traced outline. If nothing is hit exactly, fall back to the nearest zone
+// edge within `tolerance` native-canvas pixels, so touch taps stay forgiving.
+function partAt(point, tolerance) {
+  const hit = Object.keys(masks).find(part => pointInside(point, masks[part]));
+  if (hit || !tolerance) return hit;
+  let best, bestDist = tolerance;
+  Object.keys(masks).forEach(function(part) {
+    const d = distToPoly(point, masks[part]);
+    if (d < bestDist) { bestDist = d; best = part; }
+  });
+  return best;
+}
+const TAP_TOLERANCE_CSS_PX = 14;
+function tapTolerance() {
+  const rect = canvas.getBoundingClientRect();
+  return rect.width ? TAP_TOLERANCE_CSS_PX * canvas.width / rect.width : 0;
 }
 function dropOnPart(part, code) {
   if (!part || !getFabric(code)) return;
   selectFabric(code);
-  setActivePart(part);
   applyPart(part, code);
 }
 palette.forEach(function(fabric) { applyCode.add(new Option("Alba " + fabric.code, fabric.code)); });
@@ -380,11 +477,11 @@ renderInspector();
 baseImage.onload = renderCanvas;
 baseImage.src = "./sofa-base.jpg";
 canvas.addEventListener("click", function(event) {
-  const part = partAt(pointForEvent(event));
-  if (part) setActivePart(part);
+  const part = partAt(pointForEvent(event), tapTolerance());
+  if (part) applyPart(part, selectedCode);
 });
 function updateHover(event) {
-  const nextPart = partAt(pointForEvent(event)) || "";
+  const nextPart = partAt(pointForEvent(event), tapTolerance()) || "";
   if (nextPart === hoveredPart) return;
   hoveredPart = nextPart;
   canvas.style.cursor = nextPart ? "pointer" : "default";
@@ -406,7 +503,7 @@ canvas.addEventListener("dragleave", function() { sofaWrap.classList.remove("dro
 canvas.addEventListener("drop", function(event) {
   event.preventDefault();
   sofaWrap.classList.remove("drop-ready");
-  dropOnPart(partAt(pointForEvent(event)), event.dataTransfer.getData("text/plain"));
+  dropOnPart(partAt(pointForEvent(event), tapTolerance()), event.dataTransfer.getData("text/plain"));
 });
 document.querySelectorAll(".part-button, .inspector-row").forEach(function(node) {
   node.addEventListener("click", function() { setActivePart(node.dataset.part); });

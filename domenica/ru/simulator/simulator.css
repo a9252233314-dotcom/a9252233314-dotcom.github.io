@@ -120,7 +120,12 @@ h1 { max-width: 740px; color: var(--brand); font-size: clamp(48px, 7vw, 94px); l
   .notice { max-width: none; margin-top: 18px; }
   .workspace { display: flex; flex-direction: column; }
   .palette-panel, .stage-card, .inspector { width: 100%; }
-  .stage-card { order: -1; }
+  .stage-card {
+    order: -1;
+    position: sticky;
+    top: 8px;
+    z-index: 5;
+  }
   .fabric-list { display: flex; max-height: none; overflow-x: auto; padding-bottom: 6px; }
   .fabric-card { flex: 0 0 104px; }
   .sofa-wrap { min-height: 360px; }
