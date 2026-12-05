@@ -273,29 +273,88 @@ function tracePolygonOn(ctx, poly) {
   poly.slice(1).forEach(function(point) { ctx.lineTo(point[0], point[1]); });
   ctx.closePath();
 }
+function hexToRgb(hex) {
+  const v = hex.replace("#", "");
+  return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
+}
+function polyBounds(poly) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  poly.forEach(function(p) {
+    if (p[0] < minX) minX = p[0];
+    if (p[0] > maxX) maxX = p[0];
+    if (p[1] < minY) minY = p[1];
+    if (p[1] > maxY) maxY = p[1];
+  });
+  return { minX: Math.floor(minX), minY: Math.floor(minY), maxX: Math.ceil(maxX), maxY: Math.ceil(maxY) };
+}
+// Rasterizes each zone's polygon into a small, cached pixel mask local to its
+// own bounding box (once - the shapes never change), so paintPart can test
+// "is this pixel inside the zone" without touching globalCompositeOperation.
+const partMaskCache = {};
+function getPartMask(part) {
+  if (partMaskCache[part]) return partMaskCache[part];
+  const poly = masks[part];
+  const b = polyBounds(poly);
+  const w = Math.max(1, b.maxX - b.minX + 1);
+  const h = Math.max(1, b.maxY - b.minY + 1);
+  const mc = document.createElement("canvas");
+  mc.width = w; mc.height = h;
+  const mctx = mc.getContext("2d");
+  mctx.fillStyle = "#fff";
+  mctx.beginPath();
+  mctx.moveTo(poly[0][0] - b.minX, poly[0][1] - b.minY);
+  poly.slice(1).forEach(function(p) { mctx.lineTo(p[0] - b.minX, p[1] - b.minY); });
+  mctx.closePath();
+  mctx.fill();
+  const alpha = mctx.getImageData(0, 0, w, h).data;
+  const mask = new Uint8Array(w * h);
+  for (let i = 0; i < mask.length; i++) mask[i] = alpha[i * 4 + 3] > 127 ? 1 : 0;
+  const result = { minX: b.minX, minY: b.minY, w: w, h: h, mask: mask };
+  partMaskCache[part] = result;
+  return result;
+}
+// Fabric color used to be applied via globalCompositeOperation="multiply",
+// but on at least one real device (reported: Galaxy A35, Samsung Internet)
+// that blend mode is a silent no-op - the canvas keeps showing the shading
+// map underneath untouched, confirmed by reading back the actual pixel
+// (see the on-screen debug log). Blend modes are a GPU/driver-dependent
+// canvas feature with known gaps on some mobile browsers; plain pixel math
+// via get/putImageData has no such dependency, so that replaces it here.
 function paintPart(ctx, part, fabric, version) {
   return loadTexture(fabric.code).then(function(texture) {
     if (!baseImage.naturalWidth || version !== renderVersion) return;
-    if (part === "seatL") debugLog("paint seatL hex=" + fabric.hex + " tex=" + (texture ? "ok" : "null"));
-    ctx.save();
-    tracePolygonOn(ctx, masks[part]);
-    ctx.clip();
-    ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = 1;
-    ctx.drawImage(shadingCanvas, 0, 0);
-    ctx.globalCompositeOperation = "multiply";
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = fabric.hex;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const pm = getPartMask(part);
+    const rgb = hexToRgb(fabric.hex);
+    if (part === "seatL") debugLog("paint seatL hex=" + fabric.hex + " rgb=" + rgb.join(",") + " tex=" + (texture ? "ok" : "null"));
+    const shadeData = shadingCanvas.getContext("2d").getImageData(pm.minX, pm.minY, pm.w, pm.h).data;
+    let texData = null;
     if (texture) {
-      ctx.globalCompositeOperation = "multiply";
-      ctx.globalAlpha = .15;
       const scale = Math.max(canvas.width / texture.naturalWidth, canvas.height / texture.naturalHeight);
-      const width = texture.naturalWidth * scale;
-      const height = texture.naturalHeight * scale;
-      ctx.drawImage(texture, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+      const tw = texture.naturalWidth * scale, th = texture.naturalHeight * scale;
+      const tx = (canvas.width - tw) / 2, ty = (canvas.height - th) / 2;
+      const tmp = document.createElement("canvas");
+      tmp.width = pm.w; tmp.height = pm.h;
+      const tctx = tmp.getContext("2d");
+      tctx.drawImage(texture, tx - pm.minX, ty - pm.minY, tw, th);
+      texData = tctx.getImageData(0, 0, pm.w, pm.h).data;
     }
-    ctx.restore();
+    const dest = ctx.getImageData(pm.minX, pm.minY, pm.w, pm.h);
+    const dd = dest.data;
+    const texAlpha = .15;
+    for (let i = 0; i < pm.mask.length; i++) {
+      if (!pm.mask[i]) continue;
+      const o = i * 4;
+      let r = shadeData[o] * rgb[0] / 255;
+      let g = shadeData[o + 1] * rgb[1] / 255;
+      let b = shadeData[o + 2] * rgb[2] / 255;
+      if (texData) {
+        r = r * (1 - texAlpha) + (r * texData[o] / 255) * texAlpha;
+        g = g * (1 - texAlpha) + (g * texData[o + 1] / 255) * texAlpha;
+        b = b * (1 - texAlpha) + (b * texData[o + 2] / 255) * texAlpha;
+      }
+      dd[o] = r; dd[o + 1] = g; dd[o + 2] = b; dd[o + 3] = 255;
+    }
+    ctx.putImageData(dest, pm.minX, pm.minY);
   });
 }
 function drawFocus() {
