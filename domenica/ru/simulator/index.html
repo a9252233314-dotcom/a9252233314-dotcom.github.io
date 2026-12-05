@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Конфигуратор дивана — Domenica</title>
+  <meta name="description" content="Подберите ткань Domenica и примените её к корпусу, сидушке, спинке и подушкам дивана.">
+  <link rel="stylesheet" href="./simulator.css">
+</head>
+<body>
+  <div class="simulator-shell">
+    <header class="simulator-header">
+      <a class="logo" href="../">Domenica</a>
+      <a class="back-link" href="../catalog/">← Вернуться в каталог</a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">Domenica · Alba</p>
+          <h1>Соберите свой диван в ткани</h1>
+          <p class="intro-copy">Выберите оттенок из каталога и перетащите его на нужную часть дивана. На телефоне просто выберите ткань, затем нажмите на зону.</p>
+        </div>
+        <p class="notice">Цвет на экране может отличаться от физического образца. Перед заказом проверьте ткань по образцу.</p>
+      </section>
+
+      <section class="workspace" aria-label="Конфигуратор дивана">
+        <aside class="panel palette-panel">
+          <div class="panel-title"><h2>Ткани</h2><small>20 оттенков</small></div>
+          <input id="fabric-search" class="search" type="search" placeholder="Найти оттенок или цвет" aria-label="Найти оттенок или цвет">
+          <div class="filter-row">
+            <select id="family-filter" aria-label="Фильтр по цвету">
+              <option value="">Все цвета</option>
+              <option>Бежевый</option><option>Коричневый</option><option>Красный</option><option>Серый</option>
+              <option>Розовый</option><option>Синий</option><option>Оранжевый</option><option>Зелёный</option>
+              <option>Белый</option><option>Чёрный</option>
+            </select>
+          </div>
+          <div id="fabric-list" class="fabric-list" aria-label="Каталог оттенков"></div>
+        </aside>
+
+        <section class="stage-card">
+          <div class="stage-top">
+            <p>Активная зона: <strong id="active-zone">Сидушка</strong></p>
+            <div class="stage-actions">
+              <button class="btn secondary" id="reset" type="button">Сбросить</button>
+              <button class="btn secondary" id="share" type="button">Поделиться</button>
+            </div>
+          </div>
+          <div class="sofa-wrap">
+            <svg id="sofa" viewBox="0 0 1000 620" role="img" aria-labelledby="sofa-title sofa-desc">
+              <title id="sofa-title">Диван для выбора зон обивки</title>
+              <desc id="sofa-desc">Нажмите на корпус, подлокотники, спинку, сидушку или подушки, чтобы применить выбранную ткань.</desc>
+              <defs>
+                <filter id="blur"><feGaussianBlur stdDeviation="13"/></filter>
+                <pattern id="pattern-body" patternUnits="userSpaceOnUse" width="260" height="260"><rect id="color-body" width="260" height="260" fill="#66613c"/><image id="texture-body" href="/domenica/media/alba/407.webp" x="0" y="0" width="260" height="260" preserveAspectRatio="xMidYMid slice" opacity=".42"/></pattern>
+                <pattern id="pattern-arms" patternUnits="userSpaceOnUse" width="260" height="260"><rect id="color-arms" width="260" height="260" fill="#66613c"/><image id="texture-arms" href="/domenica/media/alba/407.webp" x="0" y="0" width="260" height="260" preserveAspectRatio="xMidYMid slice" opacity=".42"/></pattern>
+                <pattern id="pattern-back" patternUnits="userSpaceOnUse" width="260" height="260"><rect id="color-back" width="260" height="260" fill="#66613c"/><image id="texture-back" href="/domenica/media/alba/407.webp" x="0" y="0" width="260" height="260" preserveAspectRatio="xMidYMid slice" opacity=".42"/></pattern>
+                <pattern id="pattern-seat" patternUnits="userSpaceOnUse" width="260" height="260"><rect id="color-seat" width="260" height="260" fill="#66613c"/><image id="texture-seat" href="/domenica/media/alba/407.webp" x="0" y="0" width="260" height="260" preserveAspectRatio="xMidYMid slice" opacity=".42"/></pattern>
+                <pattern id="pattern-pillows" patternUnits="userSpaceOnUse" width="260" height="260"><rect id="color-pillows" width="260" height="260" fill="#66613c"/><image id="texture-pillows" href="/domenica/media/alba/407.webp" x="0" y="0" width="260" height="260" preserveAspectRatio="xMidYMid slice" opacity=".42"/></pattern>
+              </defs>
+              <ellipse class="sofa-shadow" cx="500" cy="548" rx="360" ry="32" filter="url(#blur)"/>
+              <g aria-label="Диван">
+                <path class="part" data-part="body" fill="url(#pattern-body)" d="M160 332 Q160 304 190 294 L810 294 Q840 304 840 332 L840 472 Q840 505 806 510 L194 510 Q160 505 160 472Z"/>
+                <path class="part" data-part="arms" fill="url(#pattern-arms)" d="M128 286 Q130 252 170 244 L230 258 L230 438 L152 449 Q124 437 124 408Z"/>
+                <path class="part" data-part="arms" fill="url(#pattern-arms)" d="M872 286 Q870 252 830 244 L770 258 L770 438 L848 449 Q876 437 876 408Z"/>
+                <path class="part" data-part="back" fill="url(#pattern-back)" d="M214 176 Q214 134 260 116 Q500 44 740 116 Q786 134 786 176 L786 326 Q500 358 214 326Z"/>
+                <path class="part" data-part="seat" fill="url(#pattern-seat)" d="M210 328 Q218 294 254 288 Q500 270 746 288 Q782 294 790 328 L760 418 Q500 449 240 418Z"/>
+                <path class="part" data-part="pillows" fill="url(#pattern-pillows)" d="M260 194 Q260 164 292 154 L454 142 L472 270 Q374 286 278 264Z"/>
+                <path class="part" data-part="pillows" fill="url(#pattern-pillows)" d="M528 142 L708 154 Q740 164 740 194 L722 264 Q626 286 528 270Z"/>
+                <path class="seam" d="M214 326 Q500 358 786 326 M240 418 Q500 449 760 418 M500 143 L500 270 M230 258 L230 438 M770 258 L770 438"/>
+                <path class="highlight" d="M180 318 Q500 278 820 318 M254 168 Q500 88 746 168 M258 330 Q500 310 742 330"/>
+              </g>
+            </svg>
+            <div class="zone-help">Перетащите ткань на часть дивана</div>
+          </div>
+          <div class="legend" aria-label="Зоны дивана">
+            <button class="part-button" data-part="body" type="button">Корпус</button>
+            <button class="part-button" data-part="arms" type="button">Подлокотники</button>
+            <button class="part-button" data-part="back" type="button">Спинка</button>
+            <button class="part-button is-active" data-part="seat" type="button">Сидушка</button>
+            <button class="part-button" data-part="pillows" type="button">Подушки</button>
+          </div>
+        </section>
+
+        <aside class="panel inspector">
+          <div class="panel-title"><h2>Выбрано</h2><small id="simulator-status" role="status"></small></div>
+          <div class="current-fabric">
+            <img id="selected-photo" src="/domenica/media/alba/407.webp" alt="Alba 407">
+            <div><strong id="selected-name">Alba 407</strong><span id="selected-family">Зелёный</span></div>
+          </div>
+          <label for="apply-code">Применить к активной зоне</label>
+          <select id="apply-code" style="width:100%;margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:4px;background:#fff"></select>
+          <button class="btn" id="apply" type="button" style="width:100%">Применить ткань</button>
+          <p class="apply-note">Можно также перетащить карточку ткани прямо на корпус, сидушку, спинку или подушки.</p>
+          <div class="panel-title" style="margin-top:26px"><h3>По зонам</h3></div>
+          <div class="inspector-list">
+            <button class="inspector-row is-active" data-part="seat" type="button"><i class="inspector-dot"></i><strong>Сидушка</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="body" type="button"><i class="inspector-dot"></i><strong>Корпус</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="arms" type="button"><i class="inspector-dot"></i><strong>Подлокотники</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="back" type="button"><i class="inspector-dot"></i><strong>Спинка</strong><span class="inspector-code">407</span></button>
+            <button class="inspector-row" data-part="pillows" type="button"><i class="inspector-dot"></i><strong>Подушки</strong><span class="inspector-code">407</span></button>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <script src="./simulator.js"></script>
+</body>
+</html>
