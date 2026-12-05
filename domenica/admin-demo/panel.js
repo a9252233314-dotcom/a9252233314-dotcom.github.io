@@ -64,6 +64,8 @@ function startEditor({ palette, shades }) {
     stock.value = current?.stock ?? 'unknown';
     preview.src = current?.image ?? '../media/alba/' + code.value + '.webp';
     preview.alt = 'Alba ' + code.value;
+    const shadeLink = document.getElementById('view-shade');
+    if (shadeLink) shadeLink.href = '../ru/fabric/alba/?color=' + encodeURIComponent(code.value);
     feedback.textContent = '';
     refresh();
   }

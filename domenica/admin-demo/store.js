@@ -9,13 +9,17 @@ export async function loadPanel() {
   const response = await fetch('./palette.json');
   if (!response.ok) throw new Error('Palette unavailable');
   const palette = await response.json();
+  return { palette, shades: await readShades(), requests: [] };
+}
+
+export async function readShades() {
   const db = await database;
   const rows = await new Promise((resolve, reject) => {
     const request = db.transaction('shades').objectStore('shades').getAll();
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
-  return { palette, shades: Object.fromEntries(rows.map(row => [row.code, row])), requests: [] };
+  return Object.fromEntries(rows.map(row => [row.code, row]));
 }
 
 export async function saveShade({ code, stock, image }) {
