@@ -314,10 +314,30 @@ function polyBounds(poly) {
 // with the real seams/shadow creases in the photo, so adjacent zones can
 // leave a hairline strip of the original (uncolored) photo showing between
 // them. On muted colors this was invisible; with accurate, saturated color
-// it reads as a visible crack. Dilating each mask by a couple of pixels
-// makes neighboring zones slightly overlap instead of barely meeting,
-// closing that strip without needing to re-trace any outline.
+// it reads as a visible crack.
+//
+// Simply dilating every zone by a fixed radius closes those seams, but it
+// also puffs out every zone's OUTER silhouette against the plain wall -
+// rounding off pillow corners that should stay sharp. So dilation is only
+// allowed to win a pixel that at least one *other* zone's dilation also
+// reaches; a pixel that only zone A's own dilation reaches (nothing else
+// nearby) is real open background, not a seam, and is left alone.
 const MASK_DILATE_PX = 10;
+function rasterizePolygon(poly, minX, minY, w, h) {
+  const mc = document.createElement("canvas");
+  mc.width = w; mc.height = h;
+  const mctx = mc.getContext("2d");
+  mctx.fillStyle = "#fff";
+  mctx.beginPath();
+  mctx.moveTo(poly[0][0] - minX, poly[0][1] - minY);
+  poly.slice(1).forEach(function(p) { mctx.lineTo(p[0] - minX, p[1] - minY); });
+  mctx.closePath();
+  mctx.fill();
+  const alpha = mctx.getImageData(0, 0, w, h).data;
+  const mask = new Uint8Array(w * h);
+  for (let i = 0; i < mask.length; i++) mask[i] = alpha[i * 4 + 3] > 127 ? 1 : 0;
+  return mask;
+}
 function dilateMask(mask, w, h, radius) {
   let current = mask;
   for (let step = 0; step < radius; step++) {
@@ -336,31 +356,67 @@ function dilateMask(mask, w, h, radius) {
   }
   return current;
 }
+// How many zones' dilated masks reach each canvas pixel, computed once
+// across every zone. >=2 at a pixel means two zones' dilations overlap
+// there - a real seam. Exactly 1 means only that zone's own dilation
+// reached it - open background, not a seam.
+let dilationCoverage = null;
+function buildDilationCoverage() {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  Object.keys(masks).forEach(function(part) {
+    const b = polyBounds(masks[part]);
+    if (b.minX < minX) minX = b.minX;
+    if (b.minY < minY) minY = b.minY;
+    if (b.maxX > maxX) maxX = b.maxX;
+    if (b.maxY > maxY) maxY = b.maxY;
+  });
+  const pad = MASK_DILATE_PX;
+  minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+  const w = maxX - minX + 1, h = maxY - minY + 1;
+  const counts = new Uint8Array(w * h);
+  Object.keys(masks).forEach(function(part) {
+    const b = polyBounds(masks[part]);
+    const zMinX = b.minX - pad, zMinY = b.minY - pad;
+    const zw = b.maxX - b.minX + 1 + pad * 2, zh = b.maxY - b.minY + 1 + pad * 2;
+    const raw = rasterizePolygon(masks[part], zMinX, zMinY, zw, zh);
+    const dilated = dilateMask(raw, zw, zh, pad);
+    for (let y = 0; y < zh; y++) {
+      for (let x = 0; x < zw; x++) {
+        if (!dilated[y * zw + x]) continue;
+        const gx = zMinX + x - minX, gy = zMinY + y - minY;
+        counts[gy * w + gx]++;
+      }
+    }
+  });
+  dilationCoverage = { minX: minX, minY: minY, w: w, h: h, counts: counts };
+}
 // Rasterizes each zone's polygon into a small, cached pixel mask local to its
 // own bounding box (once - the shapes never change), so paintPart can test
 // "is this pixel inside the zone" without touching globalCompositeOperation.
 const partMaskCache = {};
 function getPartMask(part) {
   if (partMaskCache[part]) return partMaskCache[part];
+  if (!dilationCoverage) buildDilationCoverage();
   const poly = masks[part];
   const b = polyBounds(poly);
   const pad = MASK_DILATE_PX;
   const minX = b.minX - pad, minY = b.minY - pad;
   const w = Math.max(1, b.maxX - b.minX + 1 + pad * 2);
   const h = Math.max(1, b.maxY - b.minY + 1 + pad * 2);
-  const mc = document.createElement("canvas");
-  mc.width = w; mc.height = h;
-  const mctx = mc.getContext("2d");
-  mctx.fillStyle = "#fff";
-  mctx.beginPath();
-  mctx.moveTo(poly[0][0] - minX, poly[0][1] - minY);
-  poly.slice(1).forEach(function(p) { mctx.lineTo(p[0] - minX, p[1] - minY); });
-  mctx.closePath();
-  mctx.fill();
-  const alpha = mctx.getImageData(0, 0, w, h).data;
-  let mask = new Uint8Array(w * h);
-  for (let i = 0; i < mask.length; i++) mask[i] = alpha[i * 4 + 3] > 127 ? 1 : 0;
-  mask = dilateMask(mask, w, h, MASK_DILATE_PX);
+  const raw = rasterizePolygon(poly, minX, minY, w, h);
+  const dilated = dilateMask(raw, w, h, pad);
+  const mask = new Uint8Array(w * h);
+  const cov = dilationCoverage;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (raw[i]) { mask[i] = 1; continue; }
+      if (!dilated[i]) continue;
+      const gx = minX + x - cov.minX, gy = minY + y - cov.minY;
+      const count = (gx >= 0 && gy >= 0 && gx < cov.w && gy < cov.h) ? cov.counts[gy * cov.w + gx] : 0;
+      mask[i] = count >= 2 ? 1 : 0;
+    }
+  }
   const result = { minX: minX, minY: minY, w: w, h: h, mask: mask };
   partMaskCache[part] = result;
   return result;
