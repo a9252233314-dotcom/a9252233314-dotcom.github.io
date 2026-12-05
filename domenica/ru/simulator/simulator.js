@@ -361,6 +361,9 @@ function renderPalette() {
       event.dataTransfer.effectAllowed = "copy";
       selectFabric(fabric.code);
     });
+    card.addEventListener("touchstart", function(event) {
+      beginTouchDrag(event, fabric.code);
+    }, { passive: true });
     paletteList.appendChild(card);
   });
 }
@@ -469,6 +472,73 @@ function dropOnPart(part, code) {
   selectFabric(code);
   applyPart(part, code);
 }
+// HTML5 drag-and-drop (dragstart/dragover/drop) never fires on touch
+// screens, so dragging a fabric card with a finger does nothing there.
+// This re-implements the same "drag a swatch onto the sofa" gesture by
+// hand from raw touch events, with a floating preview following the finger.
+let touchDrag = null;
+function beginTouchDrag(event, code) {
+  const touch = event.touches[0];
+  if (!touch) return;
+  touchDrag = { code: code, moved: false, startX: touch.clientX, startY: touch.clientY, ghost: null };
+}
+function positionTouchGhost(x, y) {
+  if (!touchDrag.ghost) {
+    const ghost = document.createElement("div");
+    ghost.className = "drag-ghost";
+    ghost.style.backgroundImage = "url(" + imageUrl(touchDrag.code) + ")";
+    document.body.appendChild(ghost);
+    touchDrag.ghost = ghost;
+  }
+  touchDrag.ghost.style.left = x + "px";
+  touchDrag.ghost.style.top = y + "px";
+}
+function endTouchDrag() {
+  if (touchDrag && touchDrag.ghost) touchDrag.ghost.remove();
+  touchDrag = null;
+  sofaWrap.classList.remove("drop-ready");
+  if (hoveredPart) {
+    hoveredPart = "";
+    canvas.style.cursor = "default";
+    renderCanvas();
+  }
+}
+function pointInRect(x, y, rect) {
+  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
+document.addEventListener("touchmove", function(event) {
+  if (!touchDrag) return;
+  const touch = event.touches[0];
+  if (!touch) return;
+  if (!touchDrag.moved) {
+    const dx = touch.clientX - touchDrag.startX;
+    const dy = touch.clientY - touchDrag.startY;
+    if (Math.hypot(dx, dy) < 8 || Math.abs(dx) > Math.abs(dy) * 1.3) return;
+    touchDrag.moved = true;
+  }
+  event.preventDefault();
+  positionTouchGhost(touch.clientX, touch.clientY);
+  const rect = canvas.getBoundingClientRect();
+  if (pointInRect(touch.clientX, touch.clientY, rect)) {
+    updateHover(touch);
+    sofaWrap.classList.add("drop-ready");
+  } else {
+    sofaWrap.classList.remove("drop-ready");
+    if (hoveredPart) { hoveredPart = ""; renderCanvas(); }
+  }
+}, { passive: false });
+document.addEventListener("touchend", function(event) {
+  if (!touchDrag) return;
+  const state = touchDrag;
+  const touch = event.changedTouches[0];
+  endTouchDrag();
+  if (!state.moved || !touch) return;
+  const rect = canvas.getBoundingClientRect();
+  if (pointInRect(touch.clientX, touch.clientY, rect)) {
+    dropOnPart(partAt(pointForEvent(touch), tapTolerance()), state.code);
+  }
+});
+document.addEventListener("touchcancel", endTouchDrag);
 palette.forEach(function(fabric) { applyCode.add(new Option("Alba " + fabric.code, fabric.code)); });
 readState();
 renderPalette();
@@ -511,5 +581,13 @@ document.querySelectorAll(".part-button, .inspector-row").forEach(function(node)
 document.getElementById("apply").addEventListener("click", updateFromForm);
 document.getElementById("reset").addEventListener("click", resetAll);
 document.getElementById("share").addEventListener("click", shareLook);
+const legendToggle = document.getElementById("legend-toggle");
+const legendEl = document.getElementById("zone-legend");
+if (legendToggle && legendEl) {
+  legendToggle.addEventListener("click", function() {
+    const open = legendEl.classList.toggle("is-open");
+    legendToggle.setAttribute("aria-expanded", String(open));
+  });
+}
 search.addEventListener("input", renderPalette);
 familyFilter.addEventListener("change", renderPalette);

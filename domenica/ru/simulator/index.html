@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Конфигуратор дивана — Domenica</title>
   <meta name="description" content="Подберите ткань Domenica и примените её к корпусу, сидушке, спинке и подушкам дивана.">
-  <link rel="stylesheet" href="./simulator.css?v=contours-4">
+  <link rel="stylesheet" href="./simulator.css?v=contours-5">
 </head>
 <body>
   <div class="simulator-shell">
@@ -52,7 +52,10 @@
             <div class="zone-help">Нажмите на часть дивана, чтобы применить ткань · свет и складки фото сохраняются</div>
           </div>
           <p class="photo-credit">Фото-основа: Max Vakhtbovych / Pexels · <a href="https://www.pexels.com/photo/modern-room-interior-with-sofa-at-home-6436741/" target="_blank" rel="noreferrer">источник</a></p>
-          <div class="legend" aria-label="Зоны дивана">
+          <button class="legend-toggle" id="legend-toggle" type="button" aria-expanded="false" aria-controls="zone-legend">
+            <span>Список зон дивана</span><span class="chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="legend" id="zone-legend" aria-label="Зоны дивана">
             <button class="part-button" data-part="seatL" type="button">Левое сиденье</button>
             <button class="part-button" data-part="seatR" type="button">Правое сиденье</button>
             <button class="part-button" data-part="baseL" type="button">Корпус слева</button>
@@ -95,6 +98,6 @@
       </section>
     </main>
   </div>
-  <script src="./simulator.js?v=contours-4"></script>
+  <script src="./simulator.js?v=contours-5"></script>
 </body>
 </html>
