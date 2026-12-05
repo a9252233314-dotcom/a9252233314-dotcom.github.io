@@ -44,6 +44,7 @@ const selectedPhoto = document.getElementById("selected-photo");
 const activeZone = document.getElementById("active-zone");
 const statusText = document.getElementById("simulator-status");
 const sofaWrap = document.querySelector(".sofa-wrap");
+const applyCode = document.getElementById("apply-code");
 
 function getFabric(code) {
   return palette.find(function(item) { return item.code === code; }) || palette[0];
@@ -109,6 +110,7 @@ function selectFabric(code) {
   const fabric = getFabric(code);
   selectedPhoto.src = imageUrl(fabric.code);
   selectedPhoto.alt = "Alba " + fabric.code;
+  if (applyCode) applyCode.value = fabric.code;
   setText(selectedName, "Alba " + fabric.code);
   setText(selectedFamily, fabric.family + " · перенесите на зону или нажмите «Применить»");
 }
@@ -170,7 +172,7 @@ function dropOnPart(part, code) {
   applyPart(part, code);
 }
 function updateFromForm() {
-  const code = document.querySelector("#apply-code").value;
+  const code = applyCode.value;
   applyPart(activePart, code);
 }
 function resetAll() {
@@ -211,6 +213,7 @@ function bindPart(node) {
     dropOnPart(part, event.dataTransfer.getData("text/plain"));
   });
 }
+palette.forEach(function(fabric) { applyCode.add(new Option("Alba " + fabric.code, fabric.code)); });
 readState();
 renderPatterns();
 renderPalette();
