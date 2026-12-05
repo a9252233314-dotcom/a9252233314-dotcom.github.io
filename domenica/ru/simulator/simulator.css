@@ -56,7 +56,7 @@ h1 { max-width: 740px; color: var(--brand); font-size: clamp(48px, 7vw, 94px); l
 .fabric-card:hover, .fabric-card[aria-pressed="true"] { border-color: var(--brand); transform: translateY(-2px); }
 .fabric-card[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--brand); }
 .fabric-card[draggable="true"] { cursor: grab; }
-.fabric-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.fabric-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: pan-x; }
 .fabric-photo { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #ddd; pointer-events: none; }
 .fabric-meta { display: flex; justify-content: space-between; gap: 4px; padding: 7px 8px 8px; font-size: 11px; }
 .fabric-meta strong { font-variant-numeric: tabular-nums; }

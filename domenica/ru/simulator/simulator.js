@@ -268,28 +268,28 @@ function tracePolygonOn(ctx, poly) {
   poly.slice(1).forEach(function(point) { ctx.lineTo(point[0], point[1]); });
   ctx.closePath();
 }
-function paintPart(part, fabric, version) {
+function paintPart(ctx, part, fabric, version) {
   return loadTexture(fabric.code).then(function(texture) {
     if (!baseImage.naturalWidth || version !== renderVersion) return;
-    context.save();
-    tracePolygon(masks[part]);
-    context.clip();
-    context.globalCompositeOperation = "source-over";
-    context.globalAlpha = 1;
-    context.drawImage(shadingCanvas, 0, 0);
-    context.globalCompositeOperation = "multiply";
-    context.globalAlpha = 1;
-    context.fillStyle = fabric.hex;
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    tracePolygonOn(ctx, masks[part]);
+    ctx.clip();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.drawImage(shadingCanvas, 0, 0);
+    ctx.globalCompositeOperation = "multiply";
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = fabric.hex;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (texture) {
-      context.globalCompositeOperation = "multiply";
-      context.globalAlpha = .15;
+      ctx.globalCompositeOperation = "multiply";
+      ctx.globalAlpha = .15;
       const scale = Math.max(canvas.width / texture.naturalWidth, canvas.height / texture.naturalHeight);
       const width = texture.naturalWidth * scale;
       const height = texture.naturalHeight * scale;
-      context.drawImage(texture, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+      ctx.drawImage(texture, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     }
-    context.restore();
+    ctx.restore();
   });
 }
 function drawFocus() {
@@ -305,18 +305,47 @@ function drawFocus() {
   context.stroke();
   context.restore();
 }
-function renderCanvas() {
-  if (!baseImage.naturalWidth) return;
-  if (!shadingCanvas) buildShadingMap();
-  const version = ++renderVersion;
+// The full paint pass (base photo + 11 clipped fills, each with its own
+// texture draw) is expensive. Hovering/dragging over the sofa only needs to
+// move a thin outline, dozens of times a second, so it must not re-run that
+// full pass every time - it reuses a cached, fully-painted offscreen canvas
+// and only re-strokes the outline on top of it. The cache is rebuilt (the
+// expensive path) only when an assignment actually changes.
+let paintedCanvas = null;
+let paintedCtx = null;
+let paintedDirty = true;
+function ensurePaintedCanvas() {
+  if (paintedCanvas) return;
+  paintedCanvas = document.createElement("canvas");
+  paintedCanvas.width = canvas.width;
+  paintedCanvas.height = canvas.height;
+  paintedCtx = paintedCanvas.getContext("2d");
+}
+function drawVisible() {
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.globalCompositeOperation = "source-over";
   context.globalAlpha = 1;
-  context.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+  context.drawImage(paintedCanvas, 0, 0);
+  drawFocus();
+}
+function renderCanvas() {
+  if (!baseImage.naturalWidth) return;
+  if (!shadingCanvas) buildShadingMap();
+  ensurePaintedCanvas();
+  if (!paintedDirty) {
+    drawVisible();
+    return;
+  }
+  paintedDirty = false;
+  const version = ++renderVersion;
+  paintedCtx.clearRect(0, 0, canvas.width, canvas.height);
+  paintedCtx.globalCompositeOperation = "source-over";
+  paintedCtx.globalAlpha = 1;
+  paintedCtx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
   Promise.all(Object.keys(parts).map(function(part) {
-    return paintPart(part, getFabric(assignments[part]), version);
+    return paintPart(paintedCtx, part, getFabric(assignments[part]), version);
   })).then(function() {
-    if (version === renderVersion) drawFocus();
+    if (version === renderVersion) drawVisible();
   });
 }
 function selectFabric(code) {
@@ -389,6 +418,7 @@ function setActivePart(part) {
 function applyPart(part, code, announce) {
   if (!parts[part] || !getFabric(code)) return;
   assignments[part] = code;
+  paintedDirty = true;
   activePart = part;
   renderInspector();
   writeState();
@@ -400,6 +430,7 @@ function updateFromForm() {
 }
 function resetAll() {
   Object.keys(parts).forEach(function(part) { assignments[part] = defaultCode; });
+  paintedDirty = true;
   setActivePart("seatL");
   writeState();
   updateShareUrl();
@@ -462,7 +493,7 @@ function partAt(point, tolerance) {
   });
   return best;
 }
-const TAP_TOLERANCE_CSS_PX = 14;
+const TAP_TOLERANCE_CSS_PX = 20;
 function tapTolerance() {
   const rect = canvas.getBoundingClientRect();
   return rect.width ? TAP_TOLERANCE_CSS_PX * canvas.width / rect.width : 0;
@@ -503,8 +534,9 @@ function endTouchDrag() {
     renderCanvas();
   }
 }
-function pointInRect(x, y, rect) {
-  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+function pointInRect(x, y, rect, pad) {
+  pad = pad || 0;
+  return x >= rect.left - pad && x <= rect.right + pad && y >= rect.top - pad && y <= rect.bottom + pad;
 }
 document.addEventListener("touchmove", function(event) {
   if (!touchDrag) return;
@@ -519,7 +551,8 @@ document.addEventListener("touchmove", function(event) {
   event.preventDefault();
   positionTouchGhost(touch.clientX, touch.clientY);
   const rect = canvas.getBoundingClientRect();
-  if (pointInRect(touch.clientX, touch.clientY, rect)) {
+  const padCss = rect.width ? tapTolerance() * rect.width / canvas.width : 0;
+  if (pointInRect(touch.clientX, touch.clientY, rect, padCss)) {
     updateHover(touch);
     sofaWrap.classList.add("drop-ready");
   } else {
@@ -531,11 +564,24 @@ document.addEventListener("touchend", function(event) {
   if (!touchDrag) return;
   const state = touchDrag;
   const touch = event.changedTouches[0];
-  endTouchDrag();
-  if (!state.moved || !touch) return;
-  const rect = canvas.getBoundingClientRect();
-  if (pointInRect(touch.clientX, touch.clientY, rect)) {
-    dropOnPart(partAt(pointForEvent(touch), tapTolerance()), state.code);
+  touchDrag = null;
+  if (state.ghost) state.ghost.remove();
+  sofaWrap.classList.remove("drop-ready");
+  let part;
+  if (state.moved && touch) {
+    const rect = canvas.getBoundingClientRect();
+    const tolerance = tapTolerance();
+    const padCss = rect.width ? tolerance * rect.width / canvas.width : 0;
+    if (pointInRect(touch.clientX, touch.clientY, rect, padCss)) {
+      part = partAt(pointForEvent(touch), tolerance);
+    }
+  }
+  hoveredPart = "";
+  canvas.style.cursor = "default";
+  if (part) {
+    dropOnPart(part, state.code);
+  } else {
+    renderCanvas();
   }
 });
 document.addEventListener("touchcancel", endTouchDrag);
