@@ -247,6 +247,10 @@ function buildShadingMap() {
   }
   const lo = percentile(.01);
   const hi = Math.max(percentile(.99), lo + 1);
+  const sampleIdx = (950 * w + 700) * 4;
+  debugLog("shading total=" + total + " lo=" + lo + " hi=" + hi +
+    " seatLpx=" + px[sampleIdx] + "," + px[sampleIdx + 1] + "," + px[sampleIdx + 2] +
+    " maskA=" + maskAlpha[sampleIdx + 3]);
 
   const outImage = srcCtx.createImageData(w, h);
   const od = outImage.data;
@@ -261,6 +265,7 @@ function buildShadingMap() {
   out.width = w; out.height = h;
   out.getContext("2d").putImageData(outImage, 0, 0);
   shadingCanvas = out;
+  debugLog("shade@seatL=" + od[sampleIdx]);
 }
 function tracePolygonOn(ctx, poly) {
   ctx.beginPath();
@@ -271,6 +276,7 @@ function tracePolygonOn(ctx, poly) {
 function paintPart(ctx, part, fabric, version) {
   return loadTexture(fabric.code).then(function(texture) {
     if (!baseImage.naturalWidth || version !== renderVersion) return;
+    if (part === "seatL") debugLog("paint seatL hex=" + fabric.hex + " tex=" + (texture ? "ok" : "null"));
     ctx.save();
     tracePolygonOn(ctx, masks[part]);
     ctx.clip();
@@ -525,7 +531,7 @@ const debugLines = [];
 function debugLog(msg) {
   if (!debugEl) return;
   debugLines.push(msg);
-  if (debugLines.length > 6) debugLines.shift();
+  if (debugLines.length > 12) debugLines.shift();
   debugEl.textContent = debugLines.join("\n");
 }
 let touchDrag = null;
