@@ -31,28 +31,26 @@ const parts = {
 
 const masks = {
   back: [
-    [[260, 610], [850, 580], [900, 610], [900, 850], [280, 850]],
-    [[870, 610], [1495, 590], [1540, 850], [870, 850]]
+    [[690, 720], [995, 710], [1010, 860], [690, 860]],
+    [[1000, 715], [1245, 720], [1270, 875], [1000, 875]],
+    [[1250, 720], [1470, 705], [1515, 880], [1260, 900]]
   ],
   seat: [
-    [[225, 815], [850, 815], [875, 960], [215, 1010]],
-    [[885, 815], [1515, 815], [1535, 1010], [885, 960]]
+    [[690, 840], [1000, 840], [1015, 1010], [690, 1015]],
+    [[1000, 845], [1260, 845], [1490, 900], [1495, 1020], [1010, 1015]]
   ],
   body: [
-    [[205, 960], [650, 960], [620, 1090], [215, 1085]],
-    [[1180, 960], [1550, 960], [1600, 1085], [1200, 1095]]
+    [[690, 970], [1010, 970], [1010, 1100], [690, 1095]],
+    [[1010, 970], [1495, 970], [1510, 1100], [1010, 1100]]
   ],
   arms: [
-    [[85, 780], [245, 775], [275, 1035], [105, 1070]],
-    [[1530, 775], [1645, 785], [1648, 1065], [1535, 1035]]
+    [[640, 835], [705, 830], [735, 1045], [665, 1045]],
+    [[1490, 820], [1550, 825], [1555, 1080], [1495, 1065]]
   ],
   pillows: [
-    [[205, 610], [465, 570], [575, 720], [500, 830], [315, 820], [235, 710]],
-    [[500, 650], [745, 610], [820, 785], [700, 850], [520, 800]],
-    [[625, 575], [850, 565], [885, 745], [700, 795], [640, 720]],
-    [[875, 575], [1115, 580], [1140, 760], [950, 795], [875, 730]],
-    [[1050, 650], [1290, 610], [1370, 785], [1230, 840], [1080, 795]],
-    [[1310, 610], [1515, 635], [1570, 790], [1420, 840], [1310, 780]]
+    [[1060, 735], [1140, 720], [1215, 800], [1160, 855], [1070, 830]],
+    [[1135, 720], [1235, 725], [1260, 810], [1200, 860], [1145, 820]],
+    [[1250, 715], [1370, 700], [1480, 735], [1510, 860], [1430, 900], [1300, 860]]
   ]
 };
 
@@ -61,6 +59,8 @@ const defaultCode = "407";
 const stateKey = "domenica-photo-simulator-v1";
 let selectedCode = defaultCode;
 let activePart = "seat";
+let hoveredPart = "";
+let renderVersion = 0;
 let assignments = { body: defaultCode, arms: defaultCode, back: defaultCode, seat: defaultCode, pillows: defaultCode };
 const textures = {};
 const canvas = document.getElementById("sofa-canvas");
@@ -131,10 +131,9 @@ function tracePolygon(poly) {
 function tracePart(part) {
   (masks[part] || []).forEach(tracePolygon);
 }
-function paintPart(part, fabric) {
-  const texturePromise = loadTexture(fabric.code);
-  texturePromise.then(function(texture) {
-    if (!texture || !baseImage.complete) return;
+function paintPart(part, fabric, version) {
+  return loadTexture(fabric.code).then(function(texture) {
+    if (!texture || !baseImage.complete || version !== renderVersion) return;
     context.save();
     (masks[part] || []).forEach(function(poly) {
       context.save();
@@ -155,25 +154,32 @@ function paintPart(part, fabric) {
     context.restore();
   });
 }
+function drawFocus() {
+  const focusPart = hoveredPart || activePart;
+  if (!focusPart) return;
+  context.save();
+  context.globalCompositeOperation = "source-over";
+  context.globalAlpha = .92;
+  context.strokeStyle = hoveredPart ? "#f0bd66" : "#c39d59";
+  context.lineWidth = hoveredPart ? 6 : 3;
+  context.setLineDash(hoveredPart ? [12, 7] : []);
+  (masks[focusPart] || []).forEach(function(poly) {
+    tracePolygon(poly);
+    context.stroke();
+  });
+  context.restore();
+}
 function renderCanvas() {
   if (!baseImage.complete) return;
+  const version = ++renderVersion;
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.globalCompositeOperation = "source-over";
   context.globalAlpha = 1;
   context.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
-  Object.keys(parts).forEach(function(part) { paintPart(part, getFabric(assignments[part])); });
-  Object.keys(parts).forEach(function(part) {
-    if (part !== activePart) return;
-    context.save();
-    context.globalCompositeOperation = "source-over";
-    context.globalAlpha = .85;
-    context.strokeStyle = "#c39d59";
-    context.lineWidth = 4;
-    (masks[part] || []).forEach(function(poly) {
-      tracePolygon(poly);
-      context.stroke();
-    });
-    context.restore();
+  Promise.all(Object.keys(parts).map(function(part) {
+    return paintPart(part, getFabric(assignments[part]), version);
+  })).then(function() {
+    if (version === renderVersion) drawFocus();
   });
 }
 function selectFabric(code) {
@@ -311,6 +317,19 @@ baseImage.src = "./sofa-base.jpg";
 canvas.addEventListener("click", function(event) {
   const part = partAt(pointForEvent(event));
   if (part) setActivePart(part);
+});
+canvas.addEventListener("mousemove", function(event) {
+  const nextPart = partAt(pointForEvent(event)) || "";
+  if (nextPart === hoveredPart) return;
+  hoveredPart = nextPart;
+  canvas.style.cursor = nextPart ? "pointer" : "default";
+  renderCanvas();
+});
+canvas.addEventListener("mouseleave", function() {
+  if (!hoveredPart) return;
+  hoveredPart = "";
+  canvas.style.cursor = "default";
+  renderCanvas();
 });
 canvas.addEventListener("dragover", function(event) {
   event.preventDefault();
