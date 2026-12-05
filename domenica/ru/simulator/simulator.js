@@ -131,8 +131,8 @@ const masks = {
     [763,852], [781,875], [788,878], [788,882], [790,884], [794,885], [797,883],
     [802,887], [801,888], [833,880], [832,879], [834,877], [839,877], [838,876],
     [842,873], [853,873], [856,871], [864,872], [861,870], [864,852], [875,835],
-    [878,838], [878,844], [878,835], [883,824], [900,808], [917,806], [913,804],
-    [904,804], [902,802], [938,757], [949,737], [955,715], [958,711], [960,713],
+    [878,838], [878,844], [878,835], [883,824], [900,815], [923,799], [938,781],
+    [944,765], [938,757], [949,737], [955,715], [958,711], [960,713],
     [960,730], [965,707]
   ],
   pinkR: [
@@ -317,7 +317,7 @@ function polyBounds(poly) {
 // it reads as a visible crack. Dilating each mask by a couple of pixels
 // makes neighboring zones slightly overlap instead of barely meeting,
 // closing that strip without needing to re-trace any outline.
-const MASK_DILATE_PX = 3;
+const MASK_DILATE_PX = 6;
 function dilateMask(mask, w, h, radius) {
   let current = mask;
   for (let step = 0; step < radius; step++) {
