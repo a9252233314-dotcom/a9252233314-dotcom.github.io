@@ -25,16 +25,41 @@ const parts = {
   body: "Корпус",
   arms: "Подлокотники",
   back: "Спинка",
-  seat: "Сидушка",
+  seat: "Сидушки",
   pillows: "Подушки"
 };
+
+const masks = {
+  back: [
+    [[292, 585], [330, 532], [500, 500], [704, 510], [835, 535], [895, 585], [880, 665], [690, 687], [500, 681], [320, 672]]
+  ],
+  seat: [
+    [[292, 689], [497, 683], [518, 775], [300, 782]],
+    [[500, 683], [723, 682], [738, 778], [520, 775]],
+    [[720, 682], [1089, 687], [1114, 777], [738, 778]]
+  ],
+  body: [
+    [[278, 770], [1118, 770], [1195, 805], [1176, 885], [1075, 920], [350, 916], [272, 868]]
+  ],
+  arms: [
+    [[218, 610], [302, 604], [333, 675], [322, 795], [255, 805], [204, 742]],
+    [[1090, 607], [1188, 596], [1225, 657], [1220, 758], [1162, 806], [1107, 786]]
+  ],
+  pillows: [
+    [[232, 625], [304, 620], [365, 667], [316, 708], [244, 690], [215, 654]]
+  ]
+};
+
 const imageUrl = function(code) { return "/domenica/media/alba/" + code + ".webp"; };
 const defaultCode = "407";
-const stateKey = "domenica-simulator-v1";
+const stateKey = "domenica-photo-simulator-v1";
 let selectedCode = defaultCode;
 let activePart = "seat";
 let assignments = { body: defaultCode, arms: defaultCode, back: defaultCode, seat: defaultCode, pillows: defaultCode };
-
+const textures = {};
+const canvas = document.getElementById("sofa-canvas");
+const context = canvas.getContext("2d");
+const baseImage = new Image();
 const paletteList = document.getElementById("fabric-list");
 const search = document.getElementById("fabric-search");
 const familyFilter = document.getElementById("family-filter");
@@ -80,26 +105,70 @@ function updateShareUrl() {
   url.search = "?look=" + encodeURIComponent(query);
   history.replaceState(null, "", url);
 }
-function updatePattern(part, fabric) {
-  const color = document.getElementById("color-" + part);
-  const texture = document.getElementById("texture-" + part);
-  if (color) color.setAttribute("fill", fabric.hex);
-  if (texture) texture.setAttribute("href", imageUrl(fabric.code));
-  document.querySelectorAll('[data-part="' + part + '"]').forEach(function(node) {
-    node.style.setProperty("--fabric-color", fabric.hex);
+function loadTexture(code) {
+  if (textures[code]) return textures[code];
+  const image = new Image();
+  const promise = new Promise(function(resolve) {
+    image.onload = function() { resolve(image); };
+    image.onerror = function() { resolve(null); };
+  });
+  image.src = imageUrl(code);
+  textures[code] = promise;
+  return promise;
+}
+function tracePolygon(poly) {
+  context.beginPath();
+  context.moveTo(poly[0][0], poly[0][1]);
+  poly.slice(1).forEach(function(point) { context.lineTo(point[0], point[1]); });
+  context.closePath();
+}
+function tracePart(part) {
+  (masks[part] || []).forEach(tracePolygon);
+}
+function paintPart(part, fabric) {
+  const texturePromise = loadTexture(fabric.code);
+  texturePromise.then(function(texture) {
+    if (!texture || !baseImage.complete) return;
+    context.save();
+    (masks[part] || []).forEach(function(poly) {
+      context.save();
+      tracePolygon(poly);
+      context.clip();
+      context.globalCompositeOperation = "color";
+      context.globalAlpha = .84;
+      context.fillStyle = fabric.hex;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.globalCompositeOperation = "multiply";
+      context.globalAlpha = .24;
+      const scale = Math.max(canvas.width / texture.naturalWidth, canvas.height / texture.naturalHeight);
+      const width = texture.naturalWidth * scale;
+      const height = texture.naturalHeight * scale;
+      context.drawImage(texture, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+      context.restore();
+    });
+    context.restore();
   });
 }
-function applyPart(part, code, announce) {
-  if (!parts[part]) return;
-  assignments[part] = code;
-  activePart = part;
-  updatePattern(part, getFabric(code));
-  renderInspector();
-  writeState();
-  if (announce !== false) setText(statusText, getFabric(code).code + " применён к зоне «" + parts[part].toLowerCase() + "».");
-}
-function renderPatterns() {
-  Object.keys(parts).forEach(function(part) { updatePattern(part, getFabric(assignments[part])); });
+function renderCanvas() {
+  if (!baseImage.complete) return;
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.globalCompositeOperation = "source-over";
+  context.globalAlpha = 1;
+  context.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+  Object.keys(parts).forEach(function(part) { paintPart(part, getFabric(assignments[part])); });
+  Object.keys(parts).forEach(function(part) {
+    if (part !== activePart) return;
+    context.save();
+    context.globalCompositeOperation = "source-over";
+    context.globalAlpha = .85;
+    context.strokeStyle = "#c39d59";
+    context.lineWidth = 4;
+    (masks[part] || []).forEach(function(poly) {
+      tracePolygon(poly);
+      context.stroke();
+    });
+    context.restore();
+  });
 }
 function selectFabric(code) {
   if (!getFabric(code)) return;
@@ -112,7 +181,7 @@ function selectFabric(code) {
   selectedPhoto.alt = "Alba " + fabric.code;
   if (applyCode) applyCode.value = fabric.code;
   setText(selectedName, "Alba " + fabric.code);
-  setText(selectedFamily, fabric.family + " · перенесите на зону или нажмите «Применить»");
+  setText(selectedFamily, fabric.family + " · перетащите на фото или нажмите «Применить»");
 }
 function renderPalette() {
   const query = search.value.trim().toLowerCase();
@@ -162,25 +231,27 @@ function renderInspector() {
 function setActivePart(part) {
   if (!parts[part]) return;
   activePart = part;
-  document.querySelectorAll(".part").forEach(function(node) { node.classList.toggle("is-active", node.dataset.part === part); });
   renderInspector();
+  renderCanvas();
 }
-function dropOnPart(part, code) {
-  if (!getFabric(code)) return;
-  selectFabric(code);
-  setActivePart(part);
-  applyPart(part, code);
+function applyPart(part, code, announce) {
+  if (!parts[part] || !getFabric(code)) return;
+  assignments[part] = code;
+  activePart = part;
+  renderInspector();
+  writeState();
+  loadTexture(code).then(renderCanvas);
+  if (announce !== false) setText(statusText, getFabric(code).code + " применён к зоне «" + parts[part].toLowerCase() + "».");
 }
 function updateFromForm() {
-  const code = applyCode.value;
-  applyPart(activePart, code);
+  applyPart(activePart, applyCode.value);
 }
 function resetAll() {
   Object.keys(parts).forEach(function(part) { assignments[part] = defaultCode; });
-  renderPatterns();
   setActivePart("seat");
   writeState();
   updateShareUrl();
+  loadTexture(defaultCode).then(renderCanvas);
   setText(statusText, "Все зоны возвращены к Alba 407.");
 }
 function shareLook() {
@@ -194,32 +265,57 @@ function shareLook() {
     setText(statusText, value);
   }
 }
-function bindPart(node) {
-  const part = node.dataset.part;
-  node.addEventListener("click", function() { setActivePart(part); });
-  node.addEventListener("dragover", function(event) {
-    event.preventDefault();
-    node.classList.add("is-drop-target");
-    sofaWrap.classList.add("drop-ready");
+function pointForEvent(event) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) * canvas.width / rect.width,
+    y: (event.clientY - rect.top) * canvas.height / rect.height
+  };
+}
+function pointInside(point, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1];
+    const xj = poly[j][0], yj = poly[j][1];
+    const intersects = ((yi > point.y) !== (yj > point.y)) &&
+      (point.x < (xj - xi) * (point.y - yi) / (yj - yi) + xi);
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+function partAt(point) {
+  const order = ["pillows", "seat", "back", "arms", "body"];
+  return order.find(function(part) {
+    return (masks[part] || []).some(function(poly) { return pointInside(point, poly); });
   });
-  node.addEventListener("dragleave", function() {
-    node.classList.remove("is-drop-target");
-    sofaWrap.classList.remove("drop-ready");
-  });
-  node.addEventListener("drop", function(event) {
-    event.preventDefault();
-    node.classList.remove("is-drop-target");
-    sofaWrap.classList.remove("drop-ready");
-    dropOnPart(part, event.dataTransfer.getData("text/plain"));
-  });
+}
+function dropOnPart(part, code) {
+  if (!part || !getFabric(code)) return;
+  selectFabric(code);
+  setActivePart(part);
+  applyPart(part, code);
 }
 palette.forEach(function(fabric) { applyCode.add(new Option("Alba " + fabric.code, fabric.code)); });
 readState();
-renderPatterns();
 renderPalette();
 selectFabric(defaultCode);
 renderInspector();
-document.querySelectorAll(".part").forEach(bindPart);
+baseImage.onload = renderCanvas;
+baseImage.src = "./sofa-base.jpg";
+canvas.addEventListener("click", function(event) {
+  const part = partAt(pointForEvent(event));
+  if (part) setActivePart(part);
+});
+canvas.addEventListener("dragover", function(event) {
+  event.preventDefault();
+  sofaWrap.classList.add("drop-ready");
+});
+canvas.addEventListener("dragleave", function() { sofaWrap.classList.remove("drop-ready"); });
+canvas.addEventListener("drop", function(event) {
+  event.preventDefault();
+  sofaWrap.classList.remove("drop-ready");
+  dropOnPart(partAt(pointForEvent(event)), event.dataTransfer.getData("text/plain"));
+});
 document.querySelectorAll(".part-button, .inspector-row").forEach(function(node) {
   node.addEventListener("click", function() { setActivePart(node.dataset.part); });
 });
