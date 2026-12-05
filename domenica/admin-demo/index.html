@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Панель Domenica</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f7f4ee; color: #25231e; }
+    * { box-sizing: border-box; }
+    body { max-width: 950px; margin: 0 auto; padding: 24px 16px 52px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+    a { color:inherit; text-underline-offset:4px; }
+    button, input, select { font: inherit; }
+    .admin-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 10px; }
+    article { background: #fffdf8; padding: 12px; border: 1px solid #ded8cc; }
+    form { display: grid; gap: 8px; }
+    form img { width: 56px; height: 56px; object-fit: cover; vertical-align: middle; margin-right: 10px; }
+    label { display: grid; gap: 3px; font-size: 14px; }
+    select { padding: 5px; background: #fffdf8; }
+    input { width: 100%; }
+    button { padding: 7px 12px; color: #fff; border: 0; background: #25231e; cursor: pointer; justify-self: start; }
+    button:disabled { opacity: .55; cursor: wait; }
+    p { overflow-wrap: anywhere; }
+    [role=status]:empty { display: none; }
+    .request strong, .request time { display: block; }
+    .request time { color: #625c50; font-size: 13px; }
+    [hidden] { display:none !important; }
+    #editor { max-width:520px; padding:16px; background:#fffdf8; border:1px solid #ded8cc; gap:14px; }
+    #preview { width:100%; height:min(48vw,260px); object-fit:contain; background:#efede5; margin:0; }
+    #editor select, #editor button, .pick { min-height:48px; font-size:16px; border-radius:4px; }
+    #editor button { justify-self:stretch; background:#263f34; }
+    #editor #cancel { background:transparent; color:#263f34; border:1px solid #bcc7bd; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .pick { position:relative; display:grid; place-items:center; border:1px solid #53685a; cursor:pointer; }
+    .pick input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+    .pick:focus-within { outline:2px solid #263f34; outline-offset:2px; }
+  </style>
+  <script type="module" src="./panel.js"></script>
+</head>
+<body data-demo>
+  <header><h1>Панель Domenica</h1><a href="../ru/">Открыть витрину ↗</a></header><p>Демоверсия. Фото и наличие сохраняются только в этом браузере.</p>
+  <p id="load-status" role="status"></p>
+  <section>
+    <h2>Aquaclean Alba</h2>
+    <form id="editor" hidden>
+      <label>Оттенок<select id="code"></select></label>
+      <img id="preview" alt="" width="960" height="960">
+      <div class="actions">
+        <label class="pick">Снять фото<input id="camera" type="file" accept="image/*" capture="environment"></label>
+        <label class="pick">Из галереи<input id="gallery" type="file" accept="image/*"></label>
+      </div>
+      <label>Наличие<select id="stock">
+        <option value="unknown">Уточнить наличие</option><option value="in">В наличии</option>
+        <option value="order">Под заказ</option><option value="out">Нет в наличии</option>
+      </select></label>
+      <button type="submit">Сохранить</button>
+      <button type="button" id="cancel" hidden>Отменить изменения</button>
+      <p id="feedback" role="status"></p>
+    </form>  </section>
+  <section>
+    <h2>Последние запросы образцов</h2>
+    <div class="admin-list" id="requests"></div>
+  </section>
+
+</body>
+</html>
