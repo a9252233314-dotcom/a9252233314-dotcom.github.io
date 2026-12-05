@@ -317,7 +317,7 @@ function polyBounds(poly) {
 // it reads as a visible crack. Dilating each mask by a couple of pixels
 // makes neighboring zones slightly overlap instead of barely meeting,
 // closing that strip without needing to re-trace any outline.
-const MASK_DILATE_PX = 6;
+const MASK_DILATE_PX = 10;
 function dilateMask(mask, w, h, radius) {
   let current = mask;
   for (let step = 0; step < radius; step++) {
