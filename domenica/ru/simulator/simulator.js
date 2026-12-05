@@ -390,9 +390,9 @@ function renderPalette() {
       event.dataTransfer.effectAllowed = "copy";
       selectFabric(fabric.code);
     });
-    card.addEventListener("touchstart", function(event) {
-      beginTouchDrag(event, fabric.code);
-    }, { passive: true });
+    card.addEventListener("pointerdown", function(event) {
+      if (event.pointerType === "touch") beginTouchDrag(event, fabric.code, card);
+    });
     paletteList.appendChild(card);
   });
 }
@@ -505,13 +505,17 @@ function dropOnPart(part, code) {
 }
 // HTML5 drag-and-drop (dragstart/dragover/drop) never fires on touch
 // screens, so dragging a fabric card with a finger does nothing there.
-// This re-implements the same "drag a swatch onto the sofa" gesture by
-// hand from raw touch events, with a floating preview following the finger.
+// This re-implements the same "drag a swatch onto the sofa" gesture using
+// Pointer Events + setPointerCapture, NOT raw touch events: without capture,
+// a scrollable ancestor (or an OS edge gesture) can silently grab an in-flight
+// touch and fire pointercancel instead of pointerup, so the drop is lost even
+// though the preview visibly followed the finger the whole time. Capturing
+// the pointer on the card guarantees we keep receiving its move/up events
+// for the rest of the gesture no matter where the finger travels.
 let touchDrag = null;
-function beginTouchDrag(event, code) {
-  const touch = event.touches[0];
-  if (!touch) return;
-  touchDrag = { code: code, moved: false, startX: touch.clientX, startY: touch.clientY, ghost: null };
+function beginTouchDrag(event, code, card) {
+  touchDrag = { code: code, moved: false, startX: event.clientX, startY: event.clientY, ghost: null, pointerId: event.pointerId };
+  try { card.setPointerCapture(event.pointerId); } catch (error) {}
 }
 function positionTouchGhost(x, y) {
   if (!touchDrag.ghost) {
@@ -524,56 +528,43 @@ function positionTouchGhost(x, y) {
   touchDrag.ghost.style.left = x + "px";
   touchDrag.ghost.style.top = y + "px";
 }
-function endTouchDrag() {
-  if (touchDrag && touchDrag.ghost) touchDrag.ghost.remove();
-  touchDrag = null;
-  sofaWrap.classList.remove("drop-ready");
-  if (hoveredPart) {
-    hoveredPart = "";
-    canvas.style.cursor = "default";
-    renderCanvas();
-  }
-}
 function pointInRect(x, y, rect, pad) {
   pad = pad || 0;
   return x >= rect.left - pad && x <= rect.right + pad && y >= rect.top - pad && y <= rect.bottom + pad;
 }
-document.addEventListener("touchmove", function(event) {
-  if (!touchDrag) return;
-  const touch = event.touches[0];
-  if (!touch) return;
+document.addEventListener("pointermove", function(event) {
+  if (!touchDrag || event.pointerId !== touchDrag.pointerId) return;
   if (!touchDrag.moved) {
-    const dx = touch.clientX - touchDrag.startX;
-    const dy = touch.clientY - touchDrag.startY;
+    const dx = event.clientX - touchDrag.startX;
+    const dy = event.clientY - touchDrag.startY;
     if (Math.hypot(dx, dy) < 8 || Math.abs(dx) > Math.abs(dy) * 1.3) return;
     touchDrag.moved = true;
   }
   event.preventDefault();
-  positionTouchGhost(touch.clientX, touch.clientY);
+  positionTouchGhost(event.clientX, event.clientY);
   const rect = canvas.getBoundingClientRect();
   const padCss = rect.width ? tapTolerance() * rect.width / canvas.width : 0;
-  if (pointInRect(touch.clientX, touch.clientY, rect, padCss)) {
-    updateHover(touch);
+  if (pointInRect(event.clientX, event.clientY, rect, padCss)) {
+    updateHover(event);
     sofaWrap.classList.add("drop-ready");
   } else {
     sofaWrap.classList.remove("drop-ready");
     if (hoveredPart) { hoveredPart = ""; renderCanvas(); }
   }
-}, { passive: false });
-document.addEventListener("touchend", function(event) {
-  if (!touchDrag) return;
+});
+function finishTouchDrag(event) {
+  if (!touchDrag || event.pointerId !== touchDrag.pointerId) return;
   const state = touchDrag;
-  const touch = event.changedTouches[0];
   touchDrag = null;
   if (state.ghost) state.ghost.remove();
   sofaWrap.classList.remove("drop-ready");
   let part;
-  if (state.moved && touch) {
+  if (state.moved && event.type === "pointerup") {
     const rect = canvas.getBoundingClientRect();
     const tolerance = tapTolerance();
     const padCss = rect.width ? tolerance * rect.width / canvas.width : 0;
-    if (pointInRect(touch.clientX, touch.clientY, rect, padCss)) {
-      part = partAt(pointForEvent(touch), tolerance);
+    if (pointInRect(event.clientX, event.clientY, rect, padCss)) {
+      part = partAt(pointForEvent(event), tolerance);
     }
   }
   hoveredPart = "";
@@ -583,8 +574,9 @@ document.addEventListener("touchend", function(event) {
   } else {
     renderCanvas();
   }
-});
-document.addEventListener("touchcancel", endTouchDrag);
+}
+document.addEventListener("pointerup", finishTouchDrag);
+document.addEventListener("pointercancel", finishTouchDrag);
 palette.forEach(function(fabric) { applyCode.add(new Option("Alba " + fabric.code, fabric.code)); });
 readState();
 renderPalette();
