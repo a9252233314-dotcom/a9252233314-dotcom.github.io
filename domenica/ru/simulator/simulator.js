@@ -227,7 +227,17 @@ function tracePolygon(poly) {
 // keeping the photo's real folds and shadows - unlike blending the color
 // directly onto the photo, which drags every fabric toward the photo's own
 // mid-grey tone (dark fabrics look washed out, light fabrics look muddy).
+//
+// The stretch is anchored to SHADING_HI_PERCENTILE, not the single brightest
+// highlight pixel: anchoring to the 99th percentile meant only that tiny
+// glint ever showed the true swatch color, while the ordinary, evenly-lit
+// surface of the sofa - what a customer actually reads as "the color" -
+// sat around 90% brightness, i.e. a color that looks ~10% off on every
+// single shade. Anchoring to the median instead means the typical lit
+// surface shows the exact swatch color, and only real shadow/folds (the
+// pixels darker than that) are the ones that darken further toward the floor.
 const SHADING_FLOOR = .78;
+const SHADING_HI_PERCENTILE = .5;
 let shadingCanvas = null;
 function buildShadingMap() {
   const w = canvas.width, h = canvas.height;
@@ -264,7 +274,7 @@ function buildShadingMap() {
     return 255;
   }
   const lo = percentile(.01);
-  const hi = Math.max(percentile(.99), lo + 1);
+  const hi = Math.max(percentile(SHADING_HI_PERCENTILE), lo + 1);
 
   const outImage = srcCtx.createImageData(w, h);
   const od = outImage.data;
@@ -300,6 +310,32 @@ function polyBounds(poly) {
   });
   return { minX: Math.floor(minX), minY: Math.floor(minY), maxX: Math.ceil(maxX), maxY: Math.ceil(maxY) };
 }
+// Hand-traced zone outlines never line up pixel-perfectly with each other or
+// with the real seams/shadow creases in the photo, so adjacent zones can
+// leave a hairline strip of the original (uncolored) photo showing between
+// them. On muted colors this was invisible; with accurate, saturated color
+// it reads as a visible crack. Dilating each mask by a couple of pixels
+// makes neighboring zones slightly overlap instead of barely meeting,
+// closing that strip without needing to re-trace any outline.
+const MASK_DILATE_PX = 3;
+function dilateMask(mask, w, h, radius) {
+  let current = mask;
+  for (let step = 0; step < radius; step++) {
+    const next = new Uint8Array(current.length);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (current[i]) { next[i] = 1; continue; }
+        const hit =
+          (x > 0 && current[i - 1]) || (x < w - 1 && current[i + 1]) ||
+          (y > 0 && current[i - w]) || (y < h - 1 && current[i + w]);
+        next[i] = hit ? 1 : 0;
+      }
+    }
+    current = next;
+  }
+  return current;
+}
 // Rasterizes each zone's polygon into a small, cached pixel mask local to its
 // own bounding box (once - the shapes never change), so paintPart can test
 // "is this pixel inside the zone" without touching globalCompositeOperation.
@@ -308,21 +344,24 @@ function getPartMask(part) {
   if (partMaskCache[part]) return partMaskCache[part];
   const poly = masks[part];
   const b = polyBounds(poly);
-  const w = Math.max(1, b.maxX - b.minX + 1);
-  const h = Math.max(1, b.maxY - b.minY + 1);
+  const pad = MASK_DILATE_PX;
+  const minX = b.minX - pad, minY = b.minY - pad;
+  const w = Math.max(1, b.maxX - b.minX + 1 + pad * 2);
+  const h = Math.max(1, b.maxY - b.minY + 1 + pad * 2);
   const mc = document.createElement("canvas");
   mc.width = w; mc.height = h;
   const mctx = mc.getContext("2d");
   mctx.fillStyle = "#fff";
   mctx.beginPath();
-  mctx.moveTo(poly[0][0] - b.minX, poly[0][1] - b.minY);
-  poly.slice(1).forEach(function(p) { mctx.lineTo(p[0] - b.minX, p[1] - b.minY); });
+  mctx.moveTo(poly[0][0] - minX, poly[0][1] - minY);
+  poly.slice(1).forEach(function(p) { mctx.lineTo(p[0] - minX, p[1] - minY); });
   mctx.closePath();
   mctx.fill();
   const alpha = mctx.getImageData(0, 0, w, h).data;
-  const mask = new Uint8Array(w * h);
+  let mask = new Uint8Array(w * h);
   for (let i = 0; i < mask.length; i++) mask[i] = alpha[i * 4 + 3] > 127 ? 1 : 0;
-  const result = { minX: b.minX, minY: b.minY, w: w, h: h, mask: mask };
+  mask = dilateMask(mask, w, h, MASK_DILATE_PX);
+  const result = { minX: minX, minY: minY, w: w, h: h, mask: mask };
   partMaskCache[part] = result;
   return result;
 }
@@ -350,6 +389,24 @@ function paintPart(ctx, part, fabric, version) {
       tctx.drawImage(texture, tx - pm.minX, ty - pm.minY, tw, th);
       texData = tctx.getImageData(0, 0, pm.w, pm.h).data;
     }
+    // The texture photos are close-ups of the actual dyed fabric, so their
+    // own average brightness is already roughly the swatch color itself -
+    // multiplying by their raw pixel values (as if they were a neutral weave
+    // map) pulls the result toward color*color/255, darkening every shade a
+    // second time on top of the shading map. Normalizing by the texture's
+    // own local average turns it back into a neutral +/- weave-contrast
+    // multiplier centered on 1.0, so it adds texture detail without a bias.
+    let texAvg = null;
+    if (texData) {
+      let sr = 0, sg = 0, sb = 0, n = 0;
+      for (let i = 0; i < pm.mask.length; i++) {
+        if (!pm.mask[i]) continue;
+        const o = i * 4;
+        sr += texData[o]; sg += texData[o + 1]; sb += texData[o + 2];
+        n++;
+      }
+      texAvg = n ? [Math.max(sr / n, 1), Math.max(sg / n, 1), Math.max(sb / n, 1)] : null;
+    }
     const dest = ctx.getImageData(pm.minX, pm.minY, pm.w, pm.h);
     const dd = dest.data;
     const texAlpha = .15;
@@ -359,12 +416,12 @@ function paintPart(ctx, part, fabric, version) {
       let r = shadeData[o] * rgb[0] / 255;
       let g = shadeData[o + 1] * rgb[1] / 255;
       let b = shadeData[o + 2] * rgb[2] / 255;
-      if (texData) {
-        r = r * (1 - texAlpha) + (r * texData[o] / 255) * texAlpha;
-        g = g * (1 - texAlpha) + (g * texData[o + 1] / 255) * texAlpha;
-        b = b * (1 - texAlpha) + (b * texData[o + 2] / 255) * texAlpha;
+      if (texData && texAvg) {
+        r = r * (1 - texAlpha) + (r * texData[o] / texAvg[0]) * texAlpha;
+        g = g * (1 - texAlpha) + (g * texData[o + 1] / texAvg[1]) * texAlpha;
+        b = b * (1 - texAlpha) + (b * texData[o + 2] / texAvg[2]) * texAlpha;
       }
-      dd[o] = r; dd[o + 1] = g; dd[o + 2] = b; dd[o + 3] = 255;
+      dd[o] = Math.min(255, r); dd[o + 1] = Math.min(255, g); dd[o + 2] = Math.min(255, b); dd[o + 3] = 255;
     }
     ctx.putImageData(dest, pm.minX, pm.minY);
   });
