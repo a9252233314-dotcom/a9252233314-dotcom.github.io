@@ -135,7 +135,7 @@ const masks = {
 };
 
 const imageUrl = function(code) { return "/domenica/media/alba/" + code + ".webp"; };
-const defaultCode = "407";
+const defaultCode = "56";
 const stateKey = "domenica-photo-simulator-v1";
 let selectedCode = defaultCode;
 let activePart = "seatL";
@@ -247,10 +247,6 @@ function buildShadingMap() {
   }
   const lo = percentile(.01);
   const hi = Math.max(percentile(.99), lo + 1);
-  const sampleIdx = (880 * w + 200) * 4;
-  debugShading("shading total=" + total + " lo=" + lo + " hi=" + hi +
-    " seatLpx=" + px[sampleIdx] + "," + px[sampleIdx + 1] + "," + px[sampleIdx + 2] +
-    " maskA=" + maskAlpha[sampleIdx + 3]);
 
   const outImage = srcCtx.createImageData(w, h);
   const od = outImage.data;
@@ -265,7 +261,6 @@ function buildShadingMap() {
   out.width = w; out.height = h;
   out.getContext("2d").putImageData(outImage, 0, 0);
   shadingCanvas = out;
-  debugShading("shade@seatL=" + od[sampleIdx] + " (floor=" + SHADING_FLOOR + ")");
 }
 function tracePolygonOn(ctx, poly) {
   ctx.beginPath();
@@ -325,7 +320,6 @@ function paintPart(ctx, part, fabric, version) {
     if (!baseImage.naturalWidth || version !== renderVersion) return;
     const pm = getPartMask(part);
     const rgb = hexToRgb(fabric.hex);
-    if (part === "seatL") debugLog("paint seatL hex=" + fabric.hex + " rgb=" + rgb.join(",") + " tex=" + (texture ? "ok" : "null"));
     const shadeData = shadingCanvas.getContext("2d").getImageData(pm.minX, pm.minY, pm.w, pm.h).data;
     let texData = null;
     if (texture) {
@@ -410,17 +404,7 @@ function renderCanvas() {
   Promise.all(Object.keys(parts).map(function(part) {
     return paintPart(paintedCtx, part, getFabric(assignments[part]), version);
   })).then(function() {
-    if (version === renderVersion) {
-      drawVisible();
-      let pixel = "n/a";
-      try {
-        const p = context.getImageData(200, 880, 1, 1).data;
-        pixel = p[0] + "," + p[1] + "," + p[2];
-      } catch (error) { pixel = "err:" + error; }
-      debugLog("repainted v=" + version + " seatLpx=" + pixel);
-    } else {
-      debugLog("repaint v=" + version + " stale, current=" + renderVersion);
-    }
+    if (version === renderVersion) drawVisible();
   });
 }
 function selectFabric(code) {
@@ -491,8 +475,7 @@ function setActivePart(part) {
   renderCanvas();
 }
 function applyPart(part, code, announce) {
-  if (!parts[part] || !getFabric(code)) { debugLog("applyPart REJECTED part=" + part + " code=" + code); return; }
-  debugLog("applyPart OK part=" + part + " code=" + code);
+  if (!parts[part] || !getFabric(code)) return;
   assignments[part] = code;
   paintedDirty = true;
   activePart = part;
@@ -511,7 +494,7 @@ function resetAll() {
   writeState();
   updateShareUrl();
   loadTexture(defaultCode).then(renderCanvas);
-  setText(statusText, "Все зоны возвращены к Alba 407.");
+  setText(statusText, "Все зоны возвращены к Alba " + defaultCode + ".");
 }
 function shareLook() {
   updateShareUrl();
@@ -588,31 +571,10 @@ function dropOnPart(part, code) {
 // though the preview visibly followed the finger the whole time. Capturing
 // the pointer on the card guarantees we keep receiving its move/up events
 // for the rest of the gesture no matter where the finger travels.
-// TEMPORARY on-screen debug readout while tracking down a mobile drop bug.
-// Safe to delete once confirmed fixed.
-const debugEl = document.getElementById("debug-readout");
-const debugLines = [];
-function debugLog(msg) {
-  if (!debugEl) return;
-  debugLines.push(msg);
-  if (debugLines.length > 12) debugLines.shift();
-  debugEl.textContent = debugLines.join("\n");
-}
-// This one never scrolls away - it's the one line that actually answers the
-// "why does every fabric render pale" question, so it must survive.
-const debugShadingEl = document.getElementById("debug-shading");
-const shadingLines = [];
-function debugShading(msg) {
-  if (!debugShadingEl) return;
-  shadingLines.push(msg);
-  debugShadingEl.textContent = shadingLines.join("\n");
-}
 let touchDrag = null;
 function beginTouchDrag(event, code, card) {
   touchDrag = { code: code, moved: false, startX: event.clientX, startY: event.clientY, ghost: null, pointerId: event.pointerId };
-  let captured = "ok";
-  try { card.setPointerCapture(event.pointerId); } catch (error) { captured = String(error); }
-  debugLog("pointerdown code=" + code + " capture=" + captured);
+  try { card.setPointerCapture(event.pointerId); } catch (error) {}
 }
 function positionTouchGhost(x, y) {
   if (!touchDrag.ghost) {
@@ -636,23 +598,17 @@ document.addEventListener("pointermove", function(event) {
     const dy = event.clientY - touchDrag.startY;
     if (Math.hypot(dx, dy) < 8 || Math.abs(dx) > Math.abs(dy) * 1.3) return;
     touchDrag.moved = true;
-    debugLog("drag started, code=" + touchDrag.code);
   }
   event.preventDefault();
   positionTouchGhost(event.clientX, event.clientY);
   const rect = canvas.getBoundingClientRect();
   const padCss = rect.width ? tapTolerance() * rect.width / canvas.width : 0;
   if (pointInRect(event.clientX, event.clientY, rect, padCss)) {
-    const prevHover = hoveredPart;
     updateHover(event);
     sofaWrap.classList.add("drop-ready");
-    touchDrag.lastOutsideLogged = false;
-    if (hoveredPart !== prevHover) debugLog("over canvas, zone=" + (hoveredPart || "-"));
   } else {
-    const wasOutside = touchDrag.lastOutsideLogged;
     sofaWrap.classList.remove("drop-ready");
     if (hoveredPart) { hoveredPart = ""; renderCanvas(); }
-    if (!wasOutside) { debugLog("outside canvas rect"); touchDrag.lastOutsideLogged = true; }
   }
 });
 function finishTouchDrag(event) {
@@ -662,21 +618,16 @@ function finishTouchDrag(event) {
   if (state.ghost) state.ghost.remove();
   sofaWrap.classList.remove("drop-ready");
   let part;
-  let reason = "type=" + event.type + " moved=" + state.moved;
   if (state.moved && event.type === "pointerup") {
     const rect = canvas.getBoundingClientRect();
     const tolerance = tapTolerance();
     const padCss = rect.width ? tolerance * rect.width / canvas.width : 0;
-    const inside = pointInRect(event.clientX, event.clientY, rect, padCss);
-    reason += " insideRect=" + inside;
-    if (inside) {
+    if (pointInRect(event.clientX, event.clientY, rect, padCss)) {
       part = partAt(pointForEvent(event), tolerance);
-      reason += " part=" + (part || "none");
     }
   }
   hoveredPart = "";
   canvas.style.cursor = "default";
-  debugLog("finish " + reason);
   if (part) {
     dropOnPart(part, state.code);
   } else {
@@ -694,7 +645,6 @@ baseImage.onload = renderCanvas;
 baseImage.src = "./sofa-base.jpg";
 canvas.addEventListener("click", function(event) {
   const part = partAt(pointForEvent(event), tapTolerance());
-  debugLog("canvas click part=" + (part || "none") + " selected=" + selectedCode);
   if (part) applyPart(part, selectedCode);
 });
 function updateHover(event) {
