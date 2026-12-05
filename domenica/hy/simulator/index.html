@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="hy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Բազմոցի կոնֆիգուրատոր — Domenica</title>
+  <meta name="description" content="Ընտրեք Domenica գործվածքը և կիրառեք այն բազմոցի հիմքի, նստատեղի, թիկնակալի և բարձերի վրա։">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/domenica/ru/simulator/simulator.css?v=contours-8">
+  <style>
+    body, .search, .filter-row select, .fabric-meta, .btn, .part-button, .inspector-row, .apply-note, .intro-copy, .notice, .photo-credit, .stage-top p { font-family: "Noto Sans Armenian", Manrope, system-ui, sans-serif; }
+    h1, h2, h3, .logo { font-family: "Noto Serif Armenian", "Cormorant Garamond", Georgia, serif; }
+  </style>
+</head>
+<body>
+  <div class="simulator-shell">
+    <header class="simulator-header">
+      <a class="logo" href="../">Domenica</a>
+      <a class="back-link" href="../catalog/">← Վերադառնալ կատալոգ</a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">Domenica · Alba</p>
+          <h1>Հավաքեք ձեր բազմոցը գործվածքով</h1>
+          <p class="intro-copy">Ընտրեք երանգը կատալոգից և սեղմեք բազմոցի ցանկալի հատվածի վրա՝ գործվածքը կկիրառվի անմիջապես։ Համակարգչում կարող եք պարզապես քաշել այն լուսանկարի վրա։</p>
+        </div>
+        <p class="notice">Էկրանի գույնը կարող է տարբերվել իրական նմուշից։ Պատվիրելուց առաջ ստուգեք գործվածքը նմուշով։</p>
+      </section>
+
+      <section class="workspace" aria-label="Բազմոցի կոնֆիգուրատոր">
+        <aside class="panel palette-panel">
+          <div class="panel-title"><h2>Գործվածքներ</h2><small>20 երանգ</small></div>
+          <input id="fabric-search" class="search" type="search" placeholder="Փնտրել երանգ կամ գույն" aria-label="Փնտրել երանգ կամ գույն">
+          <div class="filter-row">
+            <select id="family-filter" aria-label="Զտել ըստ գույնի">
+              <option value="">Բոլոր գույները</option>
+              <option>Բեժ</option><option>Շագանակագույն</option><option>Կարմիր</option><option>Մոխրագույն</option>
+              <option>Վարդագույն</option><option>Կապույտ</option><option>Նարնջագույն</option><option>Կանաչ</option>
+              <option>Սպիտակ</option><option>Սև</option>
+            </select>
+          </div>
+          <div id="fabric-list" class="fabric-list" aria-label="Երանգների կատալոգ"></div>
+        </aside>
+
+        <section class="stage-card">
+          <div class="stage-top">
+            <p>Ակտիվ հատված՝ <strong id="active-zone">Ձախ նստատեղ</strong></p>
+            <div class="stage-actions">
+              <button class="btn secondary" id="reset" type="button">Վերակայել</button>
+              <button class="btn secondary" id="share" type="button">Կիսվել</button>
+            </div>
+          </div>
+          <div class="sofa-wrap">
+            <canvas id="sofa-canvas" width="1240" height="1141" role="img" aria-label="Ժամանակակից բազմոցի իրական լուսանկար՝ երեսպատման հատված ընտրելու համար"></canvas>
+          </div>
+          <p class="photo-credit">Հիմնական լուսանկար՝ Max Vakhtbovych / Pexels · <a href="https://www.pexels.com/photo/modern-room-interior-with-sofa-at-home-6436741/" target="_blank" rel="noreferrer">աղբյուր</a></p>
+          <button class="legend-toggle" id="legend-toggle" type="button" aria-expanded="false" aria-controls="zone-legend">
+            <span>Բազմոցի հատվածների ցանկ</span><span class="chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="legend" id="zone-legend" aria-label="Բազմոցի հատվածներ">
+            <button class="part-button" data-part="seatL" type="button">Ձախ նստատեղ</button>
+            <button class="part-button" data-part="seatR" type="button">Աջ նստատեղ</button>
+            <button class="part-button" data-part="baseL" type="button">Ձախ հիմք</button>
+            <button class="part-button" data-part="baseR" type="button">Աջ հիմք</button>
+            <button class="part-button" data-part="arm" type="button">Բազկակալ</button>
+            <button class="part-button" data-part="backL" type="button">Ձախ թիկնակալ</button>
+            <button class="part-button" data-part="backR" type="button">Աջ թիկնակալ</button>
+            <button class="part-button" data-part="pinkL" type="button">Ձախ փոքր բարձ</button>
+            <button class="part-button" data-part="pinkR" type="button">Աջ փոքր բարձ</button>
+            <button class="part-button" data-part="sideRear" type="button">Հետևի կողային բարձ</button>
+            <button class="part-button" data-part="sideFront" type="button">Առջևի կողային բարձ</button>
+          </div>
+        </section>
+
+        <aside class="panel inspector">
+          <div class="panel-title"><h2>Ընտրված է</h2><small id="simulator-status" role="status"></small></div>
+          <div class="current-fabric">
+            <img id="selected-photo" src="/domenica/media/alba/56.webp" alt="Alba 56">
+            <div><strong id="selected-name">Alba 56</strong><span id="selected-family">Սպիտակ</span></div>
+          </div>
+          <label for="apply-code">Կիրառել ակտիվ հատվածի վրա</label>
+          <select id="apply-code" style="width:100%;margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:4px;background:#fff"></select>
+          <button class="btn" id="apply" type="button" style="width:100%">Կիրառել գործվածքը</button>
+          <p class="apply-note">Կամ սեղմեք բազմոցի ցանկալի հատվածի վրա լուսանկարում․ համակարգչում կարող եք նաև քաշել գործվածքի քարտը այնտեղ։</p>
+          <div class="panel-title" style="margin-top:26px"><h3>Ըստ հատվածների</h3></div>
+          <div class="inspector-list">
+            <button class="inspector-row" data-part="seatL" type="button"><i class="inspector-dot"></i><strong>Ձախ նստատեղ</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="seatR" type="button"><i class="inspector-dot"></i><strong>Աջ նստատեղ</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="baseL" type="button"><i class="inspector-dot"></i><strong>Ձախ հիմք</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="baseR" type="button"><i class="inspector-dot"></i><strong>Աջ հիմք</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="arm" type="button"><i class="inspector-dot"></i><strong>Բազկակալ</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="backL" type="button"><i class="inspector-dot"></i><strong>Ձախ թիկնակալ</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="backR" type="button"><i class="inspector-dot"></i><strong>Աջ թիկնակալ</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="pinkL" type="button"><i class="inspector-dot"></i><strong>Ձախ փոքր բարձ</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="pinkR" type="button"><i class="inspector-dot"></i><strong>Աջ փոքր բարձ</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="sideRear" type="button"><i class="inspector-dot"></i><strong>Հետևի կողային բարձ</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="sideFront" type="button"><i class="inspector-dot"></i><strong>Առջևի կողային բարձ</strong><span class="inspector-code">56</span></button>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <script>
+    window.SIMULATOR_I18N = {
+      parts: {
+        seatL: "Ձախ նստատեղ", seatR: "Աջ նստատեղ", baseL: "Ձախ հիմք", baseR: "Աջ հիմք",
+        arm: "Բազկակալ", backL: "Ձախ թիկնակալ", backR: "Աջ թիկնակալ",
+        pinkL: "Ձախ փոքր բարձ", pinkR: "Աջ փոքր բարձ",
+        sideRear: "Հետևի կողային բարձ", sideFront: "Առջևի կողային բարձ"
+      },
+      families: {
+        "Бежевый": "Բեժ", "Коричневый": "Շագանակագույն", "Красный": "Կարմիր", "Серый": "Մոխրագույն",
+        "Розовый": "Վարդագույն", "Синий": "Կապույտ", "Оранжевый": "Նարնջագույն", "Зелёный": "Կանաչ",
+        "Белый": "Սպիտակ", "Чёрный": "Սև"
+      },
+      strings: {
+        emptyResults: "Ոչինչ չի գտնվել։",
+        selectedFamilyHint: function(family) { return family + " · քաշեք լուսանկարի վրա կամ սեղմեք «Կիրառել»"; },
+        appliedTo: function(code, zoneName) { return code + "-ը կիրառվեց «" + zoneName.toLowerCase() + "» հատվածի վրա։"; },
+        resetDone: function(code) { return "Բոլոր հատվածները վերականգնվեցին Alba " + code + "-ին։"; },
+        shareCopied: "Այս կազմաձևման հղումը պատճենվեց։"
+      }
+    };
+  </script>
+  <script src="/domenica/ru/simulator/simulator.js?v=contours-14"></script>
+</body>
+</html>

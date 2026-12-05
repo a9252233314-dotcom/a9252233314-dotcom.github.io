@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sofa Configurator — Domenica</title>
+  <meta name="description" content="Pick a Domenica fabric and apply it to the sofa's base, seat, backrest and cushions.">
+  <link rel="stylesheet" href="/domenica/ru/simulator/simulator.css?v=contours-8">
+</head>
+<body>
+  <div class="simulator-shell">
+    <header class="simulator-header">
+      <a class="logo" href="../">Domenica</a>
+      <a class="back-link" href="../catalog/">← Back to catalog</a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">Domenica · Alba</p>
+          <h1>Design your sofa in fabric</h1>
+          <p class="intro-copy">Pick a shade from the catalog and tap the part of the sofa you want — the fabric applies instantly. On a computer you can also just drag it onto the photo.</p>
+        </div>
+        <p class="notice">On-screen color may differ from the physical sample. Please check the fabric against a real swatch before ordering.</p>
+      </section>
+
+      <section class="workspace" aria-label="Sofa configurator">
+        <aside class="panel palette-panel">
+          <div class="panel-title"><h2>Fabrics</h2><small>20 shades</small></div>
+          <input id="fabric-search" class="search" type="search" placeholder="Search shade or color" aria-label="Search shade or color">
+          <div class="filter-row">
+            <select id="family-filter" aria-label="Filter by color">
+              <option value="">All colors</option>
+              <option>Beige</option><option>Brown</option><option>Red</option><option>Grey</option>
+              <option>Pink</option><option>Blue</option><option>Orange</option><option>Green</option>
+              <option>White</option><option>Black</option>
+            </select>
+          </div>
+          <div id="fabric-list" class="fabric-list" aria-label="Shade catalog"></div>
+        </aside>
+
+        <section class="stage-card">
+          <div class="stage-top">
+            <p>Active zone: <strong id="active-zone">Left seat</strong></p>
+            <div class="stage-actions">
+              <button class="btn secondary" id="reset" type="button">Reset</button>
+              <button class="btn secondary" id="share" type="button">Share</button>
+            </div>
+          </div>
+          <div class="sofa-wrap">
+            <canvas id="sofa-canvas" width="1240" height="1141" role="img" aria-label="Real photo of a modern sofa for picking an upholstery zone"></canvas>
+          </div>
+          <p class="photo-credit">Base photo: Max Vakhtbovych / Pexels · <a href="https://www.pexels.com/photo/modern-room-interior-with-sofa-at-home-6436741/" target="_blank" rel="noreferrer">source</a></p>
+          <button class="legend-toggle" id="legend-toggle" type="button" aria-expanded="false" aria-controls="zone-legend">
+            <span>List of sofa zones</span><span class="chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="legend" id="zone-legend" aria-label="Sofa zones">
+            <button class="part-button" data-part="seatL" type="button">Left seat</button>
+            <button class="part-button" data-part="seatR" type="button">Right seat</button>
+            <button class="part-button" data-part="baseL" type="button">Base left</button>
+            <button class="part-button" data-part="baseR" type="button">Base right</button>
+            <button class="part-button" data-part="arm" type="button">Armrest</button>
+            <button class="part-button" data-part="backL" type="button">Left backrest</button>
+            <button class="part-button" data-part="backR" type="button">Right backrest</button>
+            <button class="part-button" data-part="pinkL" type="button">Small cushion left</button>
+            <button class="part-button" data-part="pinkR" type="button">Small cushion right</button>
+            <button class="part-button" data-part="sideRear" type="button">Rear side cushion</button>
+            <button class="part-button" data-part="sideFront" type="button">Front side cushion</button>
+          </div>
+        </section>
+
+        <aside class="panel inspector">
+          <div class="panel-title"><h2>Selected</h2><small id="simulator-status" role="status"></small></div>
+          <div class="current-fabric">
+            <img id="selected-photo" src="/domenica/media/alba/56.webp" alt="Alba 56">
+            <div><strong id="selected-name">Alba 56</strong><span id="selected-family">White</span></div>
+          </div>
+          <label for="apply-code">Apply to active zone</label>
+          <select id="apply-code" style="width:100%;margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:4px;background:#fff"></select>
+          <button class="btn" id="apply" type="button" style="width:100%">Apply fabric</button>
+          <p class="apply-note">Or tap the part of the sofa in the photo — on a computer you can also drag the fabric card there.</p>
+          <div class="panel-title" style="margin-top:26px"><h3>By zone</h3></div>
+          <div class="inspector-list">
+            <button class="inspector-row" data-part="seatL" type="button"><i class="inspector-dot"></i><strong>Left seat</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="seatR" type="button"><i class="inspector-dot"></i><strong>Right seat</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="baseL" type="button"><i class="inspector-dot"></i><strong>Base left</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="baseR" type="button"><i class="inspector-dot"></i><strong>Base right</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="arm" type="button"><i class="inspector-dot"></i><strong>Armrest</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="backL" type="button"><i class="inspector-dot"></i><strong>Left backrest</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="backR" type="button"><i class="inspector-dot"></i><strong>Right backrest</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="pinkL" type="button"><i class="inspector-dot"></i><strong>Small cushion left</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="pinkR" type="button"><i class="inspector-dot"></i><strong>Small cushion right</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="sideRear" type="button"><i class="inspector-dot"></i><strong>Rear side cushion</strong><span class="inspector-code">56</span></button>
+            <button class="inspector-row" data-part="sideFront" type="button"><i class="inspector-dot"></i><strong>Front side cushion</strong><span class="inspector-code">56</span></button>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <script>
+    window.SIMULATOR_I18N = {
+      parts: {
+        seatL: "Left seat", seatR: "Right seat", baseL: "Base left", baseR: "Base right",
+        arm: "Armrest", backL: "Left backrest", backR: "Right backrest",
+        pinkL: "Small cushion left", pinkR: "Small cushion right",
+        sideRear: "Rear side cushion", sideFront: "Front side cushion"
+      },
+      families: {
+        "Бежевый": "Beige", "Коричневый": "Brown", "Красный": "Red", "Серый": "Grey",
+        "Розовый": "Pink", "Синий": "Blue", "Оранжевый": "Orange", "Зелёный": "Green",
+        "Белый": "White", "Чёрный": "Black"
+      },
+      strings: {
+        emptyResults: "Nothing found.",
+        selectedFamilyHint: function(family) { return family + " · drag onto the photo or press \"Apply\""; },
+        appliedTo: function(code, zoneName) { return code + " applied to the \"" + zoneName.toLowerCase() + "\" zone."; },
+        resetDone: function(code) { return "All zones reset to Alba " + code + "."; },
+        shareCopied: "Link to this configuration copied."
+      }
+    };
+  </script>
+  <script src="/domenica/ru/simulator/simulator.js?v=contours-14"></script>
+</body>
+</html>

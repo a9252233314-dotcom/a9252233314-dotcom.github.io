@@ -20,6 +20,12 @@ const palette = [
   { code: "90", family: "Бежевый", hex: "#bdb298" },
   { code: "93", family: "Зелёный", hex: "#323a33" }
 ];
+if (window.SIMULATOR_I18N && window.SIMULATOR_I18N.families) {
+  palette.forEach(function(fabric) {
+    const translated = window.SIMULATOR_I18N.families[fabric.family];
+    if (translated) fabric.family = translated;
+  });
+}
 
 const parts = {
   "seatL": "Левое сиденье",
@@ -34,6 +40,18 @@ const parts = {
   "sideRear": "Задняя боковая подушка",
   "sideFront": "Передняя боковая подушка"
 };
+// Each locale's page can inject window.SIMULATOR_I18N (zone/family names and
+// message templates) before this script loads, so the same logic/masks/photo
+// serve ru/en/hy without a separate copy of this file per language.
+const I18N = window.SIMULATOR_I18N || {};
+if (I18N.parts) Object.assign(parts, I18N.parts);
+const STR = Object.assign({
+  emptyResults: "Ничего не найдено.",
+  selectedFamilyHint: function(family) { return family + " · перетащите на фото или нажмите «Применить»"; },
+  appliedTo: function(code, zoneName) { return code + " применён к зоне «" + zoneName.toLowerCase() + "»."; },
+  resetDone: function(code) { return "Все зоны возвращены к Alba " + code + "."; },
+  shareCopied: "Ссылка на эту конфигурацию скопирована."
+}, I18N.strings || {});
 
 // Visible upholstery boundaries in cropped source-photo pixels (1240 × 1141).
 const masks = {
@@ -418,7 +436,7 @@ function selectFabric(code) {
   selectedPhoto.alt = "Alba " + fabric.code;
   if (applyCode) applyCode.value = fabric.code;
   setText(selectedName, "Alba " + fabric.code);
-  setText(selectedFamily, fabric.family + " · перетащите на фото или нажмите «Применить»");
+  setText(selectedFamily, STR.selectedFamilyHint(fabric.family));
 }
 function renderPalette() {
   const query = search.value.trim().toLowerCase();
@@ -429,7 +447,7 @@ function renderPalette() {
   });
   paletteList.innerHTML = "";
   if (!shown.length) {
-    paletteList.innerHTML = '<p class="empty">Ничего не найдено.</p>';
+    paletteList.innerHTML = '<p class="empty">' + STR.emptyResults + '</p>';
     return;
   }
   shown.forEach(function(fabric) {
@@ -482,7 +500,7 @@ function applyPart(part, code, announce) {
   renderInspector();
   writeState();
   loadTexture(code).then(renderCanvas);
-  if (announce !== false) setText(statusText, getFabric(code).code + " применён к зоне «" + parts[part].toLowerCase() + "».");
+  if (announce !== false) setText(statusText, STR.appliedTo(getFabric(code).code, parts[part]));
 }
 function updateFromForm() {
   applyPart(activePart, applyCode.value);
@@ -494,14 +512,14 @@ function resetAll() {
   writeState();
   updateShareUrl();
   loadTexture(defaultCode).then(renderCanvas);
-  setText(statusText, "Все зоны возвращены к Alba " + defaultCode + ".");
+  setText(statusText, STR.resetDone(defaultCode));
 }
 function shareLook() {
   updateShareUrl();
   const value = location.href;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(value).then(function() {
-      setText(statusText, "Ссылка на эту конфигурацию скопирована.");
+      setText(statusText, STR.shareCopied);
     }).catch(function() { setText(statusText, value); });
   } else {
     setText(statusText, value);
@@ -642,7 +660,7 @@ renderPalette();
 selectFabric(defaultCode);
 renderInspector();
 baseImage.onload = renderCanvas;
-baseImage.src = "./sofa-base.jpg";
+baseImage.src = "/domenica/ru/simulator/sofa-base.jpg?v=noswitches-1";
 canvas.addEventListener("click", function(event) {
   const part = partAt(pointForEvent(event), tapTolerance());
   if (part) applyPart(part, selectedCode);
