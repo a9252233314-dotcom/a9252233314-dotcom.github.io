@@ -214,11 +214,29 @@ function loadTexture(code) {
   textures[code] = promise;
   return promise;
 }
+// The traced zone outlines are dense with small, closely-spaced points
+// (an artifact of how they were originally traced), so connecting them with
+// straight lineTo segments draws a visible staircase instead of a smooth
+// curve - and dilating that mask just reproduces the same staircase further
+// out. Routing the path through the midpoint of each segment with a
+// quadraticCurveTo (a standard "smooth a jittery polyline" trick) rounds
+// those steps into a continuous curve without changing the traced shape.
+function smoothClosedPath(ctx, points) {
+  const n = points.length;
+  function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+  const m0 = mid(points[n - 1], points[0]);
+  ctx.beginPath();
+  ctx.moveTo(m0[0], m0[1]);
+  for (let i = 0; i < n; i++) {
+    const cur = points[i];
+    const next = points[(i + 1) % n];
+    const m = mid(cur, next);
+    ctx.quadraticCurveTo(cur[0], cur[1], m[0], m[1]);
+  }
+  ctx.closePath();
+}
 function tracePolygon(poly) {
-  context.beginPath();
-  context.moveTo(poly[0][0], poly[0][1]);
-  poly.slice(1).forEach(function(point) { context.lineTo(point[0], point[1]); });
-  context.closePath();
+  smoothClosedPath(context, poly);
 }
 // Fabric colors are reproduced by multiplying the flat swatch color onto a
 // "shading map": the photo's own luminance, stretched so its darkest fold
@@ -291,10 +309,7 @@ function buildShadingMap() {
   shadingCanvas = out;
 }
 function tracePolygonOn(ctx, poly) {
-  ctx.beginPath();
-  ctx.moveTo(poly[0][0], poly[0][1]);
-  poly.slice(1).forEach(function(point) { ctx.lineTo(point[0], point[1]); });
-  ctx.closePath();
+  smoothClosedPath(ctx, poly);
 }
 function hexToRgb(hex) {
   const v = hex.replace("#", "");
@@ -328,10 +343,8 @@ function rasterizePolygon(poly, minX, minY, w, h) {
   mc.width = w; mc.height = h;
   const mctx = mc.getContext("2d");
   mctx.fillStyle = "#fff";
-  mctx.beginPath();
-  mctx.moveTo(poly[0][0] - minX, poly[0][1] - minY);
-  poly.slice(1).forEach(function(p) { mctx.lineTo(p[0] - minX, p[1] - minY); });
-  mctx.closePath();
+  const pts = poly.map(function(p) { return [p[0] - minX, p[1] - minY]; });
+  smoothClosedPath(mctx, pts);
   mctx.fill();
   const alpha = mctx.getImageData(0, 0, w, h).data;
   const mask = new Uint8Array(w * h);
