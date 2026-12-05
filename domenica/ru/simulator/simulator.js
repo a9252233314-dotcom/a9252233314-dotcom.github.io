@@ -345,7 +345,12 @@ function renderCanvas() {
   Promise.all(Object.keys(parts).map(function(part) {
     return paintPart(paintedCtx, part, getFabric(assignments[part]), version);
   })).then(function() {
-    if (version === renderVersion) drawVisible();
+    if (version === renderVersion) {
+      drawVisible();
+      debugLog("repainted v=" + version);
+    } else {
+      debugLog("repaint v=" + version + " stale, current=" + renderVersion);
+    }
   });
 }
 function selectFabric(code) {
@@ -416,7 +421,8 @@ function setActivePart(part) {
   renderCanvas();
 }
 function applyPart(part, code, announce) {
-  if (!parts[part] || !getFabric(code)) return;
+  if (!parts[part] || !getFabric(code)) { debugLog("applyPart REJECTED part=" + part + " code=" + code); return; }
+  debugLog("applyPart OK part=" + part + " code=" + code);
   assignments[part] = code;
   paintedDirty = true;
   activePart = part;
@@ -512,10 +518,22 @@ function dropOnPart(part, code) {
 // though the preview visibly followed the finger the whole time. Capturing
 // the pointer on the card guarantees we keep receiving its move/up events
 // for the rest of the gesture no matter where the finger travels.
+// TEMPORARY on-screen debug readout while tracking down a mobile drop bug.
+// Safe to delete once confirmed fixed.
+const debugEl = document.getElementById("debug-readout");
+const debugLines = [];
+function debugLog(msg) {
+  if (!debugEl) return;
+  debugLines.push(msg);
+  if (debugLines.length > 6) debugLines.shift();
+  debugEl.textContent = debugLines.join("\n");
+}
 let touchDrag = null;
 function beginTouchDrag(event, code, card) {
   touchDrag = { code: code, moved: false, startX: event.clientX, startY: event.clientY, ghost: null, pointerId: event.pointerId };
-  try { card.setPointerCapture(event.pointerId); } catch (error) {}
+  let captured = "ok";
+  try { card.setPointerCapture(event.pointerId); } catch (error) { captured = String(error); }
+  debugLog("pointerdown code=" + code + " capture=" + captured);
 }
 function positionTouchGhost(x, y) {
   if (!touchDrag.ghost) {
@@ -539,6 +557,7 @@ document.addEventListener("pointermove", function(event) {
     const dy = event.clientY - touchDrag.startY;
     if (Math.hypot(dx, dy) < 8 || Math.abs(dx) > Math.abs(dy) * 1.3) return;
     touchDrag.moved = true;
+    debugLog("drag started, code=" + touchDrag.code);
   }
   event.preventDefault();
   positionTouchGhost(event.clientX, event.clientY);
@@ -547,9 +566,11 @@ document.addEventListener("pointermove", function(event) {
   if (pointInRect(event.clientX, event.clientY, rect, padCss)) {
     updateHover(event);
     sofaWrap.classList.add("drop-ready");
+    debugLog("over canvas, zone=" + (hoveredPart || "-"));
   } else {
     sofaWrap.classList.remove("drop-ready");
     if (hoveredPart) { hoveredPart = ""; renderCanvas(); }
+    debugLog("outside canvas rect");
   }
 });
 function finishTouchDrag(event) {
@@ -559,16 +580,21 @@ function finishTouchDrag(event) {
   if (state.ghost) state.ghost.remove();
   sofaWrap.classList.remove("drop-ready");
   let part;
+  let reason = "type=" + event.type + " moved=" + state.moved;
   if (state.moved && event.type === "pointerup") {
     const rect = canvas.getBoundingClientRect();
     const tolerance = tapTolerance();
     const padCss = rect.width ? tolerance * rect.width / canvas.width : 0;
-    if (pointInRect(event.clientX, event.clientY, rect, padCss)) {
+    const inside = pointInRect(event.clientX, event.clientY, rect, padCss);
+    reason += " insideRect=" + inside;
+    if (inside) {
       part = partAt(pointForEvent(event), tolerance);
+      reason += " part=" + (part || "none");
     }
   }
   hoveredPart = "";
   canvas.style.cursor = "default";
+  debugLog("finish " + reason);
   if (part) {
     dropOnPart(part, state.code);
   } else {
@@ -586,6 +612,7 @@ baseImage.onload = renderCanvas;
 baseImage.src = "./sofa-base.jpg";
 canvas.addEventListener("click", function(event) {
   const part = partAt(pointForEvent(event), tapTolerance());
+  debugLog("canvas click part=" + (part || "none") + " selected=" + selectedCode);
   if (part) applyPart(part, selectedCode);
 });
 function updateHover(event) {
