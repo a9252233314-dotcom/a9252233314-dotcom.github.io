@@ -322,7 +322,7 @@ function polyBounds(poly) {
 // allowed to win a pixel that at least one *other* zone's dilation also
 // reaches; a pixel that only zone A's own dilation reaches (nothing else
 // nearby) is real open background, not a seam, and is left alone.
-const MASK_DILATE_PX = 10;
+const MASK_DILATE_PX = 4;
 function rasterizePolygon(poly, minX, minY, w, h) {
   const mc = document.createElement("canvas");
   mc.width = w; mc.height = h;
