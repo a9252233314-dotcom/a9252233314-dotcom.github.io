@@ -56,17 +56,17 @@ const STR = Object.assign({
 // Visible upholstery boundaries in cropped source-photo pixels (1240 × 1141).
 const masks = {
   baseL: [
-    [445,922], [442,920], [436,922], [407,921], [57,925], [42,923], [42,987],
-    [310,987], [443,985], [443,941]
+    [445,922], [442,920], [436,922], [407,921], [57,925], [42,923], [42,996],
+    [310,996], [443,994], [443,941]
   ],
   baseR: [
-    [451,982], [450,1008], [458,1058], [463,1063], [515,1061], [662,1063], [901,1063],
-    [903,1060], [903,987], [898,985], [457,986]
+    [451,982], [450,1008], [458,1067], [463,1072], [515,1070], [662,1072], [901,1072],
+    [903,1069], [903,987], [898,985], [457,986]
   ],
   arm: [
     [899,811], [883,827], [880,844], [876,844], [875,837], [866,852], [866,872],
-    [854,874], [868,878], [896,897], [903,907], [905,1060], [966,1059], [969,1055],
-    [973,1058], [977,1052], [977,837], [974,831], [929,813]
+    [854,874], [868,878], [896,897], [903,907], [905,1069], [966,1068], [969,1064],
+    [973,1067], [977,1052], [977,837], [974,831], [929,813]
   ],
   seatL: [
     [42,847], [41,917], [43,922], [436,920], [444,918], [442,904], [442,867],
@@ -200,19 +200,28 @@ function loadTexture(code) {
 // (an artifact of how they were originally traced), so connecting them with
 // straight lineTo segments draws a visible staircase instead of a smooth
 // curve - and dilating that mask just reproduces the same staircase further
-// out. Routing the path through the midpoint of each segment with a
-// quadraticCurveTo (a standard "smooth a jittery polyline" trick) rounds
-// those steps into a continuous curve without changing the traced shape.
+// out. Routing the path through a point near each vertex (not the vertex
+// itself) with a quadraticCurveTo softens that staircase.
+//
+// How FAR from the vertex that anchor sits matters a lot: cutting all the
+// way to the segment midpoint (fraction .5) rounds EVERY corner by half its
+// edge length - fine for a gentle bend, but at a real sharp corner (e.g.
+// where two pillows crease into each other) it slices off enough of the tip
+// that a sliver of uncolored photo shows through right at the point, which
+// read as a worse defect than the staircase it was meant to fix. A small
+// fraction only shaves off the pixel-level jitter and leaves real corners
+// intact.
+const SMOOTH_CORNER_CUT = .12;
 function smoothClosedPath(ctx, points) {
   const n = points.length;
-  function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
-  const m0 = mid(points[n - 1], points[0]);
+  function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+  const m0 = lerp(points[n - 1], points[0], SMOOTH_CORNER_CUT);
   ctx.beginPath();
   ctx.moveTo(m0[0], m0[1]);
   for (let i = 0; i < n; i++) {
     const cur = points[i];
     const next = points[(i + 1) % n];
-    const m = mid(cur, next);
+    const m = lerp(cur, next, SMOOTH_CORNER_CUT);
     ctx.quadraticCurveTo(cur[0], cur[1], m[0], m[1]);
   }
   ctx.closePath();
