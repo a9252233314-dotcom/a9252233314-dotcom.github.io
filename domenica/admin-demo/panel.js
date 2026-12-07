@@ -59,7 +59,7 @@ function startEditor({ palette, shades }) {
     files.forEach(input => { input.disabled = busy; });
   }
   function materialOf(code) { return palette.find(shade => shade.code === code)?.material ?? 'alba'; }
-  function nameOf(code) { return materialOf(code) === 'velour' ? 'Велюр' : 'Alba'; }
+  function nameOf(code) { return { alba: 'Alba', velour: 'Велюр', yanki: 'YANKI' }[materialOf(code)]; }
   function showSaved() {
     photo = '';
     const current = shades[code.value];
