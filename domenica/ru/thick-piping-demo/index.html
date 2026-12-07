@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thick Piping Sofa 01 — выбор ткани</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="zones.js" defer></script>
+  <script src="simulator.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Thick Piping Sofa 01</h1>
+      <p>Выбери часть дивана, затем ткань.</p>
+    </header>
+    <div class="configurator">
+      <div id="preview" class="preview" aria-label="Предпросмотр дивана">
+        <img id="linen" class="base" src="01-linen.png" alt="Диван в светлой гостиной" width="1800" height="1200">
+        <img class="base full-fabric" data-full-fabric="check" src="02-check.png" alt="" width="1800" height="1200" hidden>
+        <img class="base full-fabric" data-full-fabric="yanki" src="03-yanki-55-19.png" alt="" width="1800" height="1200" hidden>
+      </div>
+      <form>
+        <fieldset id="zone-options">
+          <legend>Часть дивана</legend>
+        </fieldset>
+        <fieldset id="fabric-options">
+          <legend>Ткань</legend>
+          <button type="button" data-fabric="linen" aria-pressed="true">
+            <span class="swatch linen" aria-hidden="true"></span> Светлый лён
+          </button>
+          <button type="button" data-fabric="check" aria-pressed="false">
+            <span class="swatch check" aria-hidden="true"></span> Зелёная клетка
+          </button>
+          <button type="button" data-fabric="yanki" aria-pressed="false">
+            <span class="swatch yanki" aria-hidden="true"></span> Yanki 55-19
+          </button>
+        </fieldset>
+        <button type="reset" class="reset">Сбросить ткани</button>
+        <p id="status" role="status"></p>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
