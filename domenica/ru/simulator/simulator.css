@@ -208,7 +208,7 @@ body { font-size: 15px; }
   letter-spacing: -.06em;
   display: inline-flex;
   align-items: center;
-  gap: .2em;
+  gap: .055em;
   white-space: nowrap;
 }
 .simulator-header .logo::before {

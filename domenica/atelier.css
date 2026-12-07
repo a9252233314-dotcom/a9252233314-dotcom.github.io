@@ -50,7 +50,7 @@
 .atelier .bar .logo, .atelier .foot .logo {
   display: inline-flex;
   align-items: center;
-  gap: .2em;
+  gap: .055em;
   white-space: nowrap;
 }
 .atelier .nav { gap: clamp(16px, 2.5vw, 42px); margin: 0; }
