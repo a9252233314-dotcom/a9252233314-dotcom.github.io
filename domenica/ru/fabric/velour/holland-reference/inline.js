@@ -1,35 +1,61 @@
 const product = document.querySelector(".product");
 const comparison = document.querySelector(".holland-comparison");
-const viewer = product.querySelector(".viewer img");
+const viewer = product.querySelector(".viewer");
+const mainPhoto = viewer.querySelector("img");
+const alternatePhoto = viewer.querySelector(".alternate-photo");
+const caption = viewer.querySelector("figcaption");
+const defaultCaption = caption.textContent;
 const codeLabel = product.querySelector(".selected-code");
 const samples = JSON.parse(comparison.dataset.samples);
-const [original, current, first, second] = comparison.querySelectorAll("figure");
+const buttons = [...comparison.querySelectorAll("button")];
+let activeButton;
 
-function showPhoto(figure, url, label) {
-  const image = figure.querySelector("img");
-  if (image.getAttribute("src") !== url) image.src = url;
-  image.alt = label;
+function showMainPhoto() {
+  activeButton?.setAttribute("aria-pressed", "false");
+  activeButton = undefined;
+  alternatePhoto.hidden = true;
+  mainPhoto.hidden = false;
+  caption.textContent = defaultCaption;
 }
 
-function updateComparison() {
+function updateThumbnails() {
   const code = codeLabel.textContent.trim();
   const matches = samples[code];
   if (!matches) return;
-
-  comparison.querySelector(".comparison-code").textContent = code;
-  showPhoto(original, "holland-reference/" + code + ".webp", "Domenica " + code + ", исходное фото");
-  showPhoto(current, viewer.getAttribute("src"), "Domenica " + code + ", фото после обработки");
-
-  [first, second].forEach((figure, index) => {
-    const { image, label, source } = matches[index];
-    showPhoto(figure, "holland-reference/" + image, label);
-    const link = figure.querySelector("a");
-    link.href = source;
-    link.textContent = label;
+  const photos = [
+    { image: code + ".webp", label: "Исходное фото " + code },
+    ...matches,
+  ];
+  buttons.forEach((button, index) => {
+    const { image, label } = photos[index];
+    button.dataset.label = label;
+    button.querySelector("img").src = "holland-reference/" + image;
+    button.querySelector("span").textContent = label;
   });
 }
 
-const observer = new MutationObserver(updateComparison);
-observer.observe(codeLabel, { childList: true, characterData: true, subtree: true });
-observer.observe(viewer, { attributes: true, attributeFilter: ["src"] });
-updateComparison();
+for (const button of buttons) {
+  button.addEventListener("click", () => {
+    if (activeButton === button) {
+      showMainPhoto();
+      return;
+    }
+    activeButton?.setAttribute("aria-pressed", "false");
+    activeButton = button;
+    button.setAttribute("aria-pressed", "true");
+    alternatePhoto.src = button.querySelector("img").src;
+    alternatePhoto.alt = button.dataset.label;
+    alternatePhoto.hidden = false;
+    mainPhoto.hidden = true;
+    caption.textContent = button === buttons[0] ? button.dataset.label : "Holland Velvet · " + button.dataset.label;
+  });
+}
+
+product.querySelectorAll("button[data-code]").forEach(button => {
+  button.addEventListener("click", showMainPhoto);
+});
+new MutationObserver(() => {
+  showMainPhoto();
+  updateThumbnails();
+}).observe(codeLabel, { childList: true, characterData: true, subtree: true });
+updateThumbnails();
