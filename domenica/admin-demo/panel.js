@@ -58,18 +58,20 @@ function startEditor({ palette, shades }) {
     cancel.disabled = stock.disabled = busy;
     files.forEach(input => { input.disabled = busy; });
   }
+  function materialOf(code) { return palette.find(shade => shade.code === code)?.material ?? 'alba'; }
+  function nameOf(code) { return materialOf(code) === 'velour' ? 'Велюр' : 'Alba'; }
   function showSaved() {
     photo = '';
     const current = shades[code.value];
     stock.value = current?.stock ?? 'unknown';
-    preview.src = current?.image ?? '../media/alba/' + code.value + '.webp';
-    preview.alt = 'Alba ' + code.value;
+    preview.src = current?.image ?? '../media/' + materialOf(code.value) + '/' + code.value + '.webp';
+    preview.alt = nameOf(code.value) + ' ' + code.value;
     const shadeLink = document.getElementById('view-shade');
-    if (shadeLink) shadeLink.href = '../ru/fabric/alba/?color=' + encodeURIComponent(code.value);
+    if (shadeLink) shadeLink.href = '../ru/fabric/' + materialOf(code.value) + '/?color=' + encodeURIComponent(code.value);
     feedback.textContent = '';
     refresh();
   }
-  palette.forEach(shade => code.add(new Option('Alba ' + shade.code, shade.code)));
+  palette.forEach(shade => code.add(new Option(nameOf(shade.code) + ' ' + shade.code, shade.code)));
   code.addEventListener('change', showSaved);
   cancel.addEventListener('click', showSaved);
   stock.addEventListener('change', refresh);
@@ -102,7 +104,7 @@ function startEditor({ palette, shades }) {
       if (photo) values.image = photo.split(',')[1];
       shades[code.value] = await store.saveShade(values);
       showSaved();
-      feedback.textContent = 'Alba ' + code.value + ' сохранён.';
+      feedback.textContent = nameOf(code.value) + ' ' + code.value + ' сохранён.';
     } catch {
       feedback.textContent = 'Сохранение не удалось. Проверьте соединение и повторите.';
     } finally {
@@ -118,7 +120,7 @@ function renderRequest(request) {
   const card = document.createElement('article');
   card.className = 'request';
   const title = document.createElement('strong');
-  title.textContent = `Alba ${request.code} · ${request.name}`;
+  title.textContent = `${request.code.startsWith('V') ? 'Велюр' : 'Alba'} ${request.code} · ${request.name}`;
   const time = document.createElement('time');
   const date = new Date(request.created_at.replace(' ', 'T') + 'Z');
   time.dateTime = date.toISOString();

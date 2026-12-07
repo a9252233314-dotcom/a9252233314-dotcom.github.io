@@ -30,7 +30,7 @@ function collectionCard(card) {
   const codeLabel = card.querySelector(".sample-code");
   const palette = card.querySelector(".sample-palette");
   const detail = card.querySelector(".detail");
-  const savedShade = code => card.dataset.collection === "alba" ? shadeUpdates[code] : undefined;
+  const savedShade = code => shadeUpdates[code];
   let selectedCode = card.dataset.cover;
   let explicitChoice = false;
 
