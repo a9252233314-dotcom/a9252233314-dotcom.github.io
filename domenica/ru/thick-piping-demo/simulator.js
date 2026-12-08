@@ -33,7 +33,8 @@ function initialize({ width, height, zones }) {
       img.style.width = (100 * zone.width / width) + "%";
       img.style.height = (100 * zone.height / height) + "%";
       img.addEventListener("error", reportImageError);
-      img.src = (fabric === "check" ? "" : fabric + "-") + zone.id + ".png";
+      const version = new URL(fullImage.src).search;
+      img.src = (fabric === "check" ? "" : fabric + "-") + zone.id + ".png" + version;
       preview.append(img);
       textures.set(fabric, img);
     }
