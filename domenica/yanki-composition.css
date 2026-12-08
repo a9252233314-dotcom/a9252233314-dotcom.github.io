@@ -1,0 +1,33 @@
+.yanki-composition {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius, 4px);
+  background: var(--paper-2, #ebe7df);
+}
+
+.yanki-composition[hidden] {
+  display: none;
+}
+
+.product[data-collection="yanki"] .viewer .yanki-composition img {
+  position: absolute;
+  width: 88%;
+  height: 43%;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.yanki-primary {
+  top: 9%;
+  left: 4%;
+  object-position: left center;
+  box-shadow: 1px 4px 10px #2c201a24;
+}
+
+.yanki-secondary {
+  bottom: 9%;
+  right: 4%;
+  object-position: right center;
+  box-shadow: 2px 6px 13px #2c201a38;
+}
