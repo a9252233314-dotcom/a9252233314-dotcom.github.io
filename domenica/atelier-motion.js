@@ -68,4 +68,4 @@ function enableWeaveZoom(photo) {
 }
 
 const productPhoto = document.querySelector(".product .viewer img");
-if (productPhoto) enableWeaveZoom(productPhoto);
+if (productPhoto && !productPhoto.closest('[data-collection="yanki"]')) enableWeaveZoom(productPhoto);
