@@ -8,7 +8,11 @@ const fabricButtons = [...document.querySelectorAll("[data-fabric]")];
 const form = document.querySelector("form");
 
 function initialize({ width, height, zones }) {
-  const fabricByZone = new Map(zones.map(zone => [zone.id, "linen"]));
+  const requestedFabric = new URLSearchParams(window.location.search).get("fabric");
+  const initialFabric = fabricButtons.some(button => button.dataset.fabric === requestedFabric)
+    ? requestedFabric
+    : "linen";
+  const fabricByZone = new Map(zones.map(zone => [zone.id, initialFabric]));
   const layers = new Map();
   const zoneButtons = new Map();
   let selected = "all";
