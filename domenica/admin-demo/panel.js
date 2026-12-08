@@ -64,7 +64,9 @@ function startEditor({ palette, shades }) {
     photo = '';
     const current = shades[code.value];
     stock.value = current?.stock ?? 'unknown';
-    preview.src = current?.image ?? '../media/' + materialOf(code.value) + '/' + code.value + '.webp';
+    const material = materialOf(code.value);
+    const photoFolder = material === 'yanki' ? 'yanki/wide' : material;
+    preview.src = current?.image ?? '../media/' + photoFolder + '/' + code.value + '.webp';
     preview.alt = nameOf(code.value) + ' ' + code.value;
     const shadeLink = document.getElementById('view-shade');
     if (shadeLink) shadeLink.href = '../ru/fabric/' + materialOf(code.value) + '/?color=' + encodeURIComponent(code.value);
