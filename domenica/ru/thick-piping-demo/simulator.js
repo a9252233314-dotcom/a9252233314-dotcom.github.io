@@ -5,6 +5,7 @@ const status = document.querySelector("#status");
 const zoneOptions = document.querySelector("#zone-options");
 const shadeGrid = document.querySelector(".shade-grid");
 const form = document.querySelector("form");
+const shadeVersion = "?v=2";
 
 function fabricForShade(code) {
   return code === "55-19" ? "yanki" : "yanki-" + code;
@@ -32,13 +33,11 @@ function initialize({ width, height, zones }, shades) {
 
   for (const code of shades) {
     const fabric = fabricForShade(code);
-    if (!fullImages.has(fabric)) {
-      const img = makeImage("base full-fabric", "yanki/" + code + "/sofa.webp");
-      img.dataset.fullFabric = fabric;
-      img.width = width;
-      img.height = height;
-      fullImages.set(fabric, img);
-    }
+    const img = makeImage("base full-fabric", "yanki/" + code + "/sofa.webp" + shadeVersion);
+    img.dataset.fullFabric = fabric;
+    img.width = width;
+    img.height = height;
+    fullImages.set(fabric, img);
 
     const button = document.createElement("button");
     button.type = "button";
@@ -48,7 +47,7 @@ function initialize({ width, height, zones }, shades) {
     swatch.alt = "";
     swatch.width = 72;
     swatch.height = 30;
-    swatch.src = code === "55-19" ? "yanki-swatch.webp" : "yanki/" + code + "/swatch.webp";
+    swatch.src = "yanki/" + code + "/swatch.webp";
     button.append(swatch, code);
     shadeGrid.append(button);
   }
@@ -68,11 +67,12 @@ function initialize({ width, height, zones }, shades) {
     if (overlays.has(key)) return overlays.get(key);
 
     let path;
-    if (fabric === "check" || fabric === "yanki") {
+    if (fabric === "check") {
       const version = new URL(fullImages.get(fabric).dataset.src, location.href).search;
-      path = (fabric === "check" ? "" : "yanki-") + zone.id + ".png" + version;
+      path = zone.id + ".png" + version;
     } else {
-      path = "yanki/" + fabric.slice(6) + "/" + zone.id + ".webp";
+      const code = fabric === "yanki" ? "55-19" : fabric.slice(6);
+      path = "yanki/" + code + "/" + zone.id + ".webp" + shadeVersion;
     }
     const img = makeImage("overlay", path);
     img.style.left = (100 * zone.x / width) + "%";
