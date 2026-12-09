@@ -1,48 +1,146 @@
 "use strict";
 
 const preview = document.querySelector("#preview");
-const fullImages = [...document.querySelectorAll("[data-full-fabric]")];
 const status = document.querySelector("#status");
 const zoneOptions = document.querySelector("#zone-options");
-const fabricButtons = [...document.querySelectorAll("[data-fabric]")];
+const shadeGrid = document.querySelector(".shade-grid");
 const form = document.querySelector("form");
 
-function initialize({ width, height, zones }) {
-  const requestedFabric = new URLSearchParams(window.location.search).get("fabric");
-  const initialFabric = fabricButtons.some(button => button.dataset.fabric === requestedFabric)
-    ? requestedFabric
-    : "linen";
-  const fabricByZone = new Map(zones.map(zone => [zone.id, initialFabric]));
-  const layers = new Map();
+function fabricForShade(code) {
+  return code === "55-19" ? "yanki" : "yanki-" + code;
+}
+
+function initialize({ width, height, zones }, shades) {
+  const fullImages = new Map([...preview.querySelectorAll("[data-full-fabric]")]
+    .map(img => [img.dataset.fullFabric, img]));
+  const overlays = new Map();
+  const pending = new WeakMap();
   const zoneButtons = new Map();
+  let visible = [];
+  let revision = 0;
   let selected = "all";
 
-  function reportImageError() {
-    status.textContent = "Изображение не загрузилось. Открой демо из полной папки проекта.";
+  function makeImage(className, src) {
+    const img = document.createElement("img");
+    img.className = className;
+    img.alt = "";
+    img.hidden = true;
+    img.dataset.src = src;
+    preview.append(img);
+    return img;
   }
 
-  for (const img of fullImages) img.addEventListener("error", reportImageError);
-  document.querySelector("#linen").addEventListener("error", reportImageError);
-
-  for (const zone of zones) {
-    const textures = new Map();
-    for (const fullImage of fullImages) {
-      const fabric = fullImage.dataset.fullFabric;
-      const img = new Image();
-      img.className = "overlay";
-      img.alt = "";
-      img.hidden = true;
-      img.style.left = (100 * zone.x / width) + "%";
-      img.style.top = (100 * zone.y / height) + "%";
-      img.style.width = (100 * zone.width / width) + "%";
-      img.style.height = (100 * zone.height / height) + "%";
-      img.addEventListener("error", reportImageError);
-      const version = new URL(fullImage.src).search;
-      img.src = (fabric === "check" ? "" : fabric + "-") + zone.id + ".png" + version;
-      preview.append(img);
-      textures.set(fabric, img);
+  for (const code of shades) {
+    const fabric = fabricForShade(code);
+    if (!fullImages.has(fabric)) {
+      const img = makeImage("base full-fabric", "yanki/" + code + "/sofa.webp");
+      img.dataset.fullFabric = fabric;
+      img.width = width;
+      img.height = height;
+      fullImages.set(fabric, img);
     }
-    layers.set(zone.id, textures);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.fabric = fabric;
+    button.setAttribute("aria-label", "Yanki " + code);
+    const swatch = document.createElement("img");
+    swatch.alt = "";
+    swatch.width = 72;
+    swatch.height = 30;
+    swatch.src = code === "55-19" ? "yanki-swatch.webp" : "yanki/" + code + "/swatch.webp";
+    button.append(swatch, code);
+    shadeGrid.append(button);
+  }
+
+  const fabricButtons = [...form.querySelectorAll("[data-fabric]")];
+  const parameters = new URLSearchParams(location.search);
+  const requested = parameters.get("fabric");
+  const color = parameters.get("color");
+  const initial = requested === "yanki" && shades.includes(color) ? fabricForShade(color)
+    : requested === "yanki-55-19" ? "yanki" : requested;
+  const fabricByZone = new Map(zones.map(zone => [
+    zone.id, fullImages.has(initial) ? initial : "linen"
+  ]));
+
+  function overlayFor(zone, fabric) {
+    const key = fabric + "/" + zone.id;
+    if (overlays.has(key)) return overlays.get(key);
+
+    let path;
+    if (fabric === "check" || fabric === "yanki") {
+      const version = new URL(fullImages.get(fabric).dataset.src, location.href).search;
+      path = (fabric === "check" ? "" : "yanki-") + zone.id + ".png" + version;
+    } else {
+      path = "yanki/" + fabric.slice(6) + "/" + zone.id + ".webp";
+    }
+    const img = makeImage("overlay", path);
+    img.style.left = (100 * zone.x / width) + "%";
+    img.style.top = (100 * zone.y / height) + "%";
+    img.style.width = (100 * zone.width / width) + "%";
+    img.style.height = (100 * zone.height / height) + "%";
+    overlays.set(key, img);
+    return img;
+  }
+
+  function loadImage(img) {
+    if (pending.has(img)) return pending.get(img);
+    img.src = img.dataset.src;
+    const loading = img.decode().catch(error => {
+      img.removeAttribute("src");
+      throw error;
+    }).finally(() => pending.delete(img));
+    pending.set(img, loading);
+    return loading;
+  }
+
+  function setStatus(message, isLoading = false) {
+    status.textContent = message;
+    status.toggleAttribute("data-loading", isLoading);
+    preview.setAttribute("aria-busy", String(isLoading));
+  }
+
+  function showImages(images) {
+    for (const img of visible) img.hidden = true;
+    for (const img of images) img.hidden = false;
+    visible = images;
+    setStatus("");
+  }
+
+  function updateControls() {
+    for (const [id, button] of zoneButtons) {
+      button.setAttribute("aria-pressed", String(id === selected));
+    }
+    for (const button of fabricButtons) {
+      const fabric = button.dataset.fabric;
+      const pressed = selected === "all"
+        ? [...fabricByZone.values()].every(value => value === fabric)
+        : fabricByZone.get(selected) === fabric;
+      button.setAttribute("aria-pressed", String(pressed));
+    }
+  }
+
+  function update() {
+    updateControls();
+    const current = ++revision;
+    const [first, ...rest] = fabricByZone.values();
+    const uniform = rest.every(value => value === first);
+    const images = uniform
+      ? (first === "linen" ? [] : [fullImages.get(first)])
+      : zones.filter(zone => fabricByZone.get(zone.id) !== "linen")
+        .map(zone => overlayFor(zone, fabricByZone.get(zone.id)));
+    const missing = images.filter(img => !img.complete || !img.naturalWidth);
+
+    if (!missing.length) {
+      showImages(images);
+      return;
+    }
+    setStatus("Ткань загружается…", true);
+    Promise.all(missing.map(loadImage)).then(() => {
+      if (current === revision) showImages(images);
+    }).catch(() => {
+      if (current === revision) setStatus("Не удалось загрузить ткань. Нажми на этот оттенок ещё раз.");
+    });
   }
 
   for (const zone of [{ id: "all", label: "Весь диван" }, ...zones]) {
@@ -51,42 +149,17 @@ function initialize({ width, height, zones }) {
     button.textContent = zone.label;
     button.addEventListener("click", () => {
       selected = zone.id;
-      update();
+      updateControls();
     });
     zoneOptions.append(button);
     zoneButtons.set(zone.id, button);
   }
 
-  function update() {
-    const values = [...fabricByZone.values()];
-    const uniform = values.every(value => value === values[0]) ? values[0] : null;
-    for (const img of fullImages) {
-      img.hidden = img.dataset.fullFabric !== uniform;
-    }
-    for (const [id, textures] of layers) {
-      for (const [fabric, layer] of textures) {
-        layer.hidden = uniform !== null || fabricByZone.get(id) !== fabric;
-      }
-    }
-    for (const [id, button] of zoneButtons) {
-      button.setAttribute("aria-pressed", String(id === selected));
-    }
-    for (const button of fabricButtons) {
-      const fabric = button.dataset.fabric;
-      const pressed = selected === "all"
-        ? values.every(value => value === fabric)
-        : fabricByZone.get(selected) === fabric;
-      button.setAttribute("aria-pressed", String(pressed));
-    }
-  }
-
   for (const button of fabricButtons) {
     button.addEventListener("click", () => {
-      if (selected === "all") {
-        for (const id of fabricByZone.keys()) fabricByZone.set(id, button.dataset.fabric);
-      } else {
-        fabricByZone.set(selected, button.dataset.fabric);
-      }
+      const fabric = button.dataset.fabric;
+      const ids = selected === "all" ? fabricByZone.keys() : [selected];
+      for (const id of ids) fabricByZone.set(id, fabric);
       update();
     });
   }
@@ -98,12 +171,15 @@ function initialize({ width, height, zones }) {
     update();
   });
 
+  document.querySelector("#linen").addEventListener("error", () => {
+    setStatus("Не загрузился базовый кадр дивана.");
+  });
   update();
 }
 
-if (window.sceneData) {
-  initialize(window.sceneData);
+if (window.sceneData && window.yankiShades) {
+  initialize(window.sceneData, window.yankiShades);
 } else {
   for (const button of form.querySelectorAll("button")) button.disabled = true;
-  status.textContent = "Не удалось загрузить зоны обивки.";
+  status.textContent = "Не удалось загрузить зоны обивки или палитру.";
 }

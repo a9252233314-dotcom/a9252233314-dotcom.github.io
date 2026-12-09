@@ -15,7 +15,7 @@ p { margin: .5em 0 0; }
   gap: clamp(15px, 3vw, 35px);
   align-items: start;
 }
-.preview { position: relative; overflow: hidden; background: #e2ded3; }
+.preview { position: sticky; top: 12px; z-index: 2; overflow: hidden; background: #e2ded3; }
 .base { display: block; width: 100%; height: auto; }
 .overlay, .full-fabric { position: absolute; pointer-events: none; }
 .full-fabric { inset: 0; z-index: 1; }
@@ -23,6 +23,8 @@ p { margin: .5em 0 0; }
 form { padding: 20px; background: #faf9f6; border: 1px solid #d9d5c9; }
 fieldset { margin: 0 0 18px; padding: 0; border: 0; }
 legend { padding: 0; margin-bottom: 8px; font-weight: 650; }
+#zone-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+#zone-options button { min-height: 42px; margin: 0; padding: 7px 8px; font-size: .93rem; }
 button {
   display: flex;
   width: 100%;
@@ -44,15 +46,28 @@ button:focus-visible { outline: 2px solid #3f5737; outline-offset: 2px; }
 button.reset { padding-left: 0; width: auto; text-decoration: underline; }
 .swatch { width: 24px; height: 24px; border: 1px solid #a4a599; flex: none; }
 .swatch.linen { background: #ddd3bf; }
-.swatch.yanki { background: #ba8857 url("yanki-swatch.webp") center / cover; }
 .swatch.check {
   background: conic-gradient(#c9bea5 25%, #899983 0 50%, #c9bea5 0 75%, #899983 0);
   background-size: 12px 12px;
 }
+.shade-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.shade-grid button {
+  display: grid;
+  width: 100%;
+  gap: 3px;
+  margin: 0;
+  padding: 4px;
+  text-align: center;
+  font-size: .86rem;
+  font-variant-numeric: tabular-nums;
+}
+.shade-grid img { display: block; width: 100%; height: 30px; object-fit: cover; border-radius: 2px; }
 #status { color: #7c3d2d; font-size: .9rem; }
+#status[data-loading] { color: #51554c; }
 #status:empty { display: none; }
 @media (max-width: 740px) {
   .configurator { grid-template-columns: 1fr; }
+  .preview { top: 0; }
   #zone-options, #fabric-options { display: flex; flex-wrap: wrap; gap: 3px; }
   fieldset button { width: auto; }
 }
