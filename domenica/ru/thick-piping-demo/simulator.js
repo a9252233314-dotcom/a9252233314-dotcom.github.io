@@ -3,15 +3,22 @@
 const preview = document.querySelector("#preview");
 const status = document.querySelector("#status");
 const zoneOptions = document.querySelector("#zone-options");
-const shadeGrid = document.querySelector(".shade-grid");
 const form = document.querySelector("form");
-const shadeVersion = "?v=2";
+const shadeVersion = "?v=3";
 
-function fabricForShade(code) {
-  return code === "55-19" ? "yanki" : "yanki-" + code;
+// Each family: its folder of rendered layers, its shade list and button label.
+const families = [
+  { folder: "yanki", label: "Yanki ", shades: window.yankiShades || [] },
+  { folder: "velour", label: "Велюр ", shades: window.velourShades || [] },
+];
+
+function fabricForShade(code, folder = "yanki") {
+  if (folder === "yanki") return code === "55-19" ? "yanki" : "yanki-" + code;
+  return folder + "-" + code;
 }
 
-function initialize({ width, height, zones }, shades) {
+function initialize({ width, height, zones }) {
+  const shadeFiles = new Map();
   const fullImages = new Map([...preview.querySelectorAll("[data-full-fabric]")]
     .map(img => [img.dataset.fullFabric, img]));
   const overlays = new Map();
@@ -31,32 +38,39 @@ function initialize({ width, height, zones }, shades) {
     return img;
   }
 
-  for (const code of shades) {
-    const fabric = fabricForShade(code);
-    const img = makeImage("base full-fabric", "yanki/" + code + "/sofa.webp" + shadeVersion);
-    img.dataset.fullFabric = fabric;
-    img.width = width;
-    img.height = height;
-    fullImages.set(fabric, img);
+  for (const { folder, label, shades } of families) {
+    const grid = document.querySelector("#" + folder + "-options .shade-grid");
+    if (!grid) continue;
+    for (const code of shades) {
+      const fabric = fabricForShade(code, folder);
+      const base = folder + "/" + code + "/";
+      shadeFiles.set(fabric, base);
+      const img = makeImage("base full-fabric", base + "sofa.webp" + shadeVersion);
+      img.dataset.fullFabric = fabric;
+      img.width = width;
+      img.height = height;
+      fullImages.set(fabric, img);
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.fabric = fabric;
-    button.setAttribute("aria-label", "Yanki " + code);
-    const swatch = document.createElement("img");
-    swatch.alt = "";
-    swatch.width = 72;
-    swatch.height = 30;
-    swatch.src = "yanki/" + code + "/swatch.webp";
-    button.append(swatch, code);
-    shadeGrid.append(button);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.fabric = fabric;
+      button.setAttribute("aria-label", label + code);
+      const swatch = document.createElement("img");
+      swatch.alt = "";
+      swatch.width = 72;
+      swatch.height = 30;
+      swatch.src = base + "swatch.webp";
+      button.append(swatch, code);
+      grid.append(button);
+    }
   }
 
   const fabricButtons = [...form.querySelectorAll("[data-fabric]")];
   const parameters = new URLSearchParams(location.search);
   const requested = parameters.get("fabric");
   const color = parameters.get("color");
-  const initial = requested === "yanki" && shades.includes(color) ? fabricForShade(color)
+  const family = families.find(item => item.folder === requested);
+  const initial = family && family.shades.includes(color) ? fabricForShade(color, family.folder)
     : requested === "yanki-55-19" ? "yanki" : requested;
   const fabricByZone = new Map(zones.map(zone => [
     zone.id, fullImages.has(initial) ? initial : "linen"
@@ -71,8 +85,7 @@ function initialize({ width, height, zones }, shades) {
       const version = new URL(fullImages.get(fabric).dataset.src, location.href).search;
       path = zone.id + ".png" + version;
     } else {
-      const code = fabric === "yanki" ? "55-19" : fabric.slice(6);
-      path = "yanki/" + code + "/" + zone.id + ".webp" + shadeVersion;
+      path = shadeFiles.get(fabric) + zone.id + ".webp" + shadeVersion;
     }
     const img = makeImage("overlay", path);
     img.style.left = (100 * zone.x / width) + "%";
@@ -178,7 +191,7 @@ function initialize({ width, height, zones }, shades) {
 }
 
 if (window.sceneData && window.yankiShades) {
-  initialize(window.sceneData, window.yankiShades);
+  initialize(window.sceneData);
 } else {
   for (const button of form.querySelectorAll("button")) button.disabled = true;
   status.textContent = "Не удалось загрузить зоны обивки или палитру.";
