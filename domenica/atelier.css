@@ -300,3 +300,8 @@
   .atelier .detail:hover [aria-hidden] { translate: 3px 0; }
   .atelier .material-photos a:hover img { transform: scale(1.045); }
 }
+
+/* page-to-page cross-fade in browsers that support it */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
