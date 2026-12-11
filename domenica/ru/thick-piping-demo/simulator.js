@@ -10,6 +10,7 @@ const shadeVersion = "?v=3";
 const families = [
   { folder: "yanki", label: "Yanki ", shades: window.yankiShades || [] },
   { folder: "velour", label: "Велюр ", shades: window.velourShades || [] },
+  { folder: "monaco", label: "Monaco ", shades: window.monacoShades || [] },
 ];
 
 function fabricForShade(code, folder = "yanki") {
