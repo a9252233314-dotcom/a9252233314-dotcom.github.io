@@ -1,12 +1,19 @@
 "use strict";
 // Sofa configurator: one rendered frame per fabric, shown part by part through zones.png.
+// The throw pillows have their own renders per fabric: see-through layers over the sofa.
 // A swatch is dragged onto a part with a finger or the mouse, or applied to the chosen part by a tap.
 
 const CONFIG = window.CONFIG;
 const LAYERS = "/domenica/ru/thick-piping-demo/";
 const WIDTH = 1800, HEIGHT = 1200;
-const ZONES = ["seat", "back-left", "back-right", "arm-left", "arm-right"]; // ids 1..5 in zones.png
+const SOFA = ["seat", "back-left", "back-right", "arm-left", "arm-right"];
+const PILLOWS = ["pillow-left-big", "pillow-left-small", "pillow-right-big", "pillow-right-small"];
+const ZONES = [...SOFA, ...PILLOWS];                // ids 1..9 in zones.png
+const STEP = 25;                                    // zones.png value of one id
+const GROUPS = { all: SOFA, pillows: PILLOWS };     // chosen together
+const CHIPS = ["all", ...SOFA, "pillows", ...PILLOWS];
 const BASE = "base";
+const CROP = { x: 270, y: 510 };                    // where a pillow render sits in the frame
 
 const FAMILIES = [
   { id: "monaco", name: "Monaco", collection: "monaco",
@@ -30,22 +37,38 @@ const narrow = matchMedia("(max-width: 800px)");
 const images = new Map();        // fabric -> Promise of a decoded image
 const ready = new Map();         // fabric -> decoded image
 const state = new Map(ZONES.map(zone => [zone, BASE]));
-const masks = new Map(), tints = new Map();
-let solid, partition;            // zone ids per pixel: upholstery itself, and the clip areas
+const masks = new Map();
+let solid, partition, cushions;  // zone ids per pixel: under a finger, sofa clips, pillow clips
 let selected = "all", hover = null, family = FAMILIES[0], drag = null, revision = 0;
 const scratch = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
 
-const source = fabric => fabric === BASE ? "/domenica/configurator/base.webp"
-  : `${LAYERS}${fabric.split(":")[0]}/${fabric.split(":")[1]}/sofa.webp?v=3`;
+// a picture is a whole frame ("monaco:48") or the pillows alone ("pillow:monaco:48")
+function source(key) {
+  if (key === BASE) return "/domenica/configurator/base.webp";
+  const [first, second, third] = key.split(":");
+  if (first !== "pillow") return `${LAYERS}${first}/${second}/sofa.webp?v=3`;
+  return `/domenica/configurator/pillows/${third ? `${second}/${third}` : second}.webp`;
+}
 
-function load(fabric) {
-  if (!images.has(fabric)) {
+function load(key) {
+  if (!images.has(key)) {
     const image = new Image();
-    image.src = source(fabric);
-    images.set(fabric, image.decode().then(() => { ready.set(fabric, image); return image; })
-      .catch(error => { images.delete(fabric); throw error; }));
+    image.src = source(key);
+    images.set(key, image.decode().then(() => { ready.set(key, image); return image; })
+      .catch(error => { images.delete(key); throw error; }));
   }
-  return images.get(fabric);
+  return images.get(key);
+}
+
+/** The picture a zone is cut from. */
+const pictureOf = zone => PILLOWS.includes(zone) ? `pillow:${state.get(zone)}` : state.get(zone);
+
+const zonesOf = target => GROUPS[target] || [target];
+
+/** The fabric shared by all these zones, or null. */
+function common(zones) {
+  const values = new Set(zones.map(zone => state.get(zone)));
+  return values.size === 1 ? [...values][0] : null;
 }
 
 function label(fabric) {
@@ -59,15 +82,34 @@ function label(fabric) {
 /** Part of the frame shown: the whole room on a wide screen, closer to the sofa on a phone. */
 const view = () => narrow.matches ? { x: 180, y: 430, w: 1400, h: 740 } : { x: 0, y: 0, w: WIDTH, h: HEIGHT };
 
-function maskFor(zone, ids, colour) {
+/** Where a zone is in the frame, as a canvas of its own size (phones have little canvas memory). */
+function maskFor(zone, ids) {
   const id = ZONES.indexOf(zone) + 1;
-  const mask = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
-  const data = new ImageData(WIDTH, HEIGHT);
+  let left = WIDTH, top = HEIGHT, right = 0, bottom = 0;
   for (let i = 0; i < ids.length; i++) {
-    if (ids[i] === id) data.data.set(colour, i * 4);
+    if (ids[i] !== id) continue;
+    const x = i % WIDTH, y = (i - x) / WIDTH;
+    if (x < left) left = x;
+    if (x > right) right = x;
+    if (y < top) top = y;
+    if (y > bottom) bottom = y;
+  }
+  const w = right - left + 1, h = bottom - top + 1;
+  const mask = Object.assign(document.createElement("canvas"), { width: w, height: h });
+  const data = new ImageData(w, h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (ids[(y + top) * WIDTH + x + left] === id) data.data.fill(255, (y * w + x) * 4, (y * w + x) * 4 + 4);
+    }
   }
   mask.getContext("2d").putImageData(data, 0, 0);
-  return mask;
+  return { mask, x: left, y: top, w, h };
+}
+
+function cached(zone, name, ids) {
+  const key = `${name}:${zone}`;
+  if (!masks.has(key)) masks.set(key, maskFor(zone, ids));
+  return masks.get(key);
 }
 
 function draw() {
@@ -75,29 +117,31 @@ function draw() {
   if (canvas.width !== box.w || canvas.height !== box.h) { canvas.width = box.w; canvas.height = box.h; }
   const base = ready.get(BASE);
   if (!base) return;
-  const fabrics = new Set(state.values());
-  const paint = (target, image) => target.drawImage(image, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
-  const only = fabrics.size === 1 ? ready.get([...fabrics][0]) : null;
-  paint(context, only || base);
-  if (!only && partition) {
+  const paint = image => context.drawImage(image, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+  const shared = common(SOFA);                      // one fabric on the whole sofa: its frame as it is
+  const whole = shared && ready.get(shared);
+  paint(whole || base);
+  if (partition) {
     const work = scratch.getContext("2d");
     for (const zone of ZONES) {
-      const image = ready.get(state.get(zone));
-      if (state.get(zone) === BASE || !image) continue;
-      if (!masks.has(zone)) masks.set(zone, maskFor(zone, partition, [255, 255, 255, 255]));
+      const key = pictureOf(zone), image = ready.get(key);
+      const cropped = PILLOWS.includes(zone);
+      // a frame already holds its own part, and the untouched pillows in its light
+      if (!image || key === BASE || (whole && (!cropped || state.get(zone) === BASE))) continue;
+      const { mask, x, y, w, h } = cached(zone, "clip", cropped ? cushions : partition);
       work.globalCompositeOperation = "copy";
-      work.drawImage(image, 0, 0);
+      work.drawImage(image, x - (cropped ? CROP.x : 0), y - (cropped ? CROP.y : 0), w, h, 0, 0, w, h);
       work.globalCompositeOperation = "destination-in";
-      work.drawImage(masks.get(zone), 0, 0);
-      paint(context, scratch);
+      work.drawImage(mask, 0, 0);
+      context.drawImage(scratch, 0, 0, w, h, x - box.x, y - box.y, w, h);
     }
   }
   const marked = hover || (selected === "all" ? null : selected);
   if (marked && solid) {
-    for (const zone of marked === "all" ? ZONES : [marked]) {
-      if (!tints.has(zone)) tints.set(zone, maskFor(zone, solid, [255, 255, 255, 255]));
-      context.globalAlpha = hover ? 0.38 : 0.16;
-      paint(context, tints.get(zone));
+    context.globalAlpha = hover ? 0.38 : 0.16;
+    for (const zone of zonesOf(marked)) {
+      const { mask, x, y } = cached(zone, "tint", solid);
+      context.drawImage(mask, x - box.x, y - box.y);
     }
     context.globalAlpha = 1;
   }
@@ -107,8 +151,8 @@ function draw() {
 async function show() {
   const current = ++revision;
   controls();
-  const needed = [...new Set([BASE, ...state.values()])];
-  if (needed.some(fabric => !ready.has(fabric))) setStatus(CONFIG.text.loading);
+  const needed = [...new Set([BASE, ...ZONES.map(pictureOf)])];
+  if (needed.some(key => !ready.has(key))) setStatus(CONFIG.text.loading);
   try {
     await Promise.all(needed.map(load));
   } catch {
@@ -120,8 +164,8 @@ async function show() {
 
 const setStatus = message => { status.textContent = message; };
 
-function apply(zone, fabric) {
-  for (const id of zone === "all" ? ZONES : [zone]) state.set(id, fabric);
+function apply(target, fabric) {
+  for (const zone of zonesOf(target)) state.set(zone, fabric);
   show();
   remember();
 }
@@ -129,14 +173,13 @@ function apply(zone, fabric) {
 // ---------- controls ----------
 
 function controls() {
-  const values = new Set(state.values());
   for (const chip of chips.children) {
-    const zone = chip.dataset.zone;
-    const fabric = zone === "all" ? (values.size === 1 ? [...values][0] : null) : state.get(zone);
-    chip.setAttribute("aria-pressed", String(zone === selected));
+    const target = chip.dataset.zone;
+    const fabric = common(zonesOf(target));
+    chip.setAttribute("aria-pressed", String(target === selected));
     chip.querySelector("small").textContent = fabric ? label(fabric) : CONFIG.text.mixed;
   }
-  const chosen = selected === "all" ? (values.size === 1 ? [...values][0] : null) : state.get(selected);
+  const chosen = common(zonesOf(selected));
   for (const button of strip.children) button.setAttribute("aria-pressed", String(button.dataset.fabric === chosen));
 }
 
@@ -144,6 +187,8 @@ function select(zone) {
   selected = zone;
   controls();
   draw();
+  const chip = [...chips.children].find(item => item.dataset.zone === zone);
+  if (narrow.matches) chips.scrollTo({ left: chip.offsetLeft - chips.offsetLeft - 12, behavior: "smooth" });
 }
 
 function showFamily(next) {
@@ -202,6 +247,7 @@ function moveDrag(event) {
     drag.ghost.append(drag.button.querySelector("img").cloneNode(), document.createElement("b"));
     document.body.append(drag.ghost);
     load(drag.button.dataset.fabric).catch(() => {});
+    load(`pillow:${drag.button.dataset.fabric}`).catch(() => {});
     document.body.classList.add("dragging");
   }
   event.preventDefault();
@@ -228,7 +274,7 @@ function endDrag(event) {
   strip.dataset.dragged = "1";                       // the click that may follow is not a tap
   setTimeout(() => delete strip.dataset.dragged, 60);
   if (zone && event.type === "pointerup") {
-    selected = zone;
+    select(zone);
     apply(zone, button.dataset.fabric);
   } else {
     draw();
@@ -271,11 +317,12 @@ function restore() {
   const known = new Set([BASE, ...FAMILIES.flatMap(item => item.codes.map(code => `${item.id}:${code}`))]);
   const query = new URLSearchParams(location.search);
   const set = (query.get("set") || "").split(",");
-  if (set.length === ZONES.length && set.every(fabric => known.has(fabric))) {
-    ZONES.forEach((zone, i) => state.set(zone, set[i]));
+  // links made before the pillows could be changed name the sofa's five parts only
+  if ((set.length === ZONES.length || set.length === SOFA.length) && set.every(fabric => known.has(fabric))) {
+    set.forEach((fabric, i) => state.set(ZONES[i], fabric));
   }
   const one = `${query.get("fabric")}:${query.get("color")}`;   // links like ?fabric=monaco&color=48
-  if (known.has(one)) ZONES.forEach(zone => state.set(zone, one));
+  if (known.has(one)) SOFA.forEach(zone => state.set(zone, one));
 }
 
 document.querySelector("#reset").addEventListener("click", () => { selected = "all"; apply("all", BASE); });
@@ -290,7 +337,7 @@ document.querySelector("#share").addEventListener("click", async () => {
 
 async function readZones() {
   const image = new Image();
-  image.src = "/domenica/configurator/zones.png?v=1";
+  image.src = "/domenica/configurator/zones.png?v=3";
   await image.decode();
   const sheet = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
   const pen = sheet.getContext("2d", { willReadFrequently: true });
@@ -298,13 +345,15 @@ async function readZones() {
   const pixels = pen.getImageData(0, 0, WIDTH, HEIGHT).data;
   solid = new Uint8Array(WIDTH * HEIGHT);
   partition = new Uint8Array(WIDTH * HEIGHT);
+  cushions = new Uint8Array(WIDTH * HEIGHT);
   for (let i = 0; i < solid.length; i++) {
-    solid[i] = Math.round(pixels[i * 4] / 40);          // red: the upholstery itself
-    partition[i] = Math.round(pixels[i * 4 + 1] / 40);  // green: the same parts with a margin
+    solid[i] = Math.round(pixels[i * 4] / STEP);          // red: the upholstery itself
+    partition[i] = Math.round(pixels[i * 4 + 1] / STEP);  // green: the sofa's clip areas
+    cushions[i] = Math.round(pixels[i * 4 + 2] / STEP);   // blue: the pillows' clip areas
   }
 }
 
-for (const zone of ["all", ...ZONES]) {
+for (const zone of CHIPS) {
   const chip = document.createElement("button");
   chip.type = "button";
   chip.dataset.zone = zone;
