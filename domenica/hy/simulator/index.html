@@ -1,131 +1,32 @@
-<!doctype html>
-<html lang="hy">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Բազմոցի կոնֆիգուրատոր — Domenica</title>
-  <meta name="description" content="Ընտրեք Domenica գործվածքը և կիրառեք այն բազմոցի հիմքի, նստատեղի, թիկնակալի և բարձերի վրա։">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/domenica/ru/simulator/simulator.css?v=contours-8">
-  <style>
-    body, .search, .filter-row select, .fabric-meta, .btn, .part-button, .inspector-row, .apply-note, .intro-copy, .notice, .photo-credit, .stage-top p { font-family: "Noto Sans Armenian", Manrope, system-ui, sans-serif; }
-    h1, h2, h3, .logo { font-family: "Noto Serif Armenian", "Cormorant Garamond", Georgia, serif; }
-  </style>
+<!DOCTYPE html><html lang="hy" data-astro-cid-hkbrpulz><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Բազմոցի կոնֆիգուրատոր — Domenica</title><meta name="description" content="Մատով կամ մկնիկով քաշեք նմուշը բազմոցի մասի վրա։ Կամ սեղմեք մասը և ընտրեք նմուշը։"><meta name="robots" content="noindex, nofollow"><link rel="alternate" hreflang="hy" href="/domenica/hy/simulator/"><link rel="alternate" hreflang="ru" href="/domenica/ru/simulator/"><link rel="alternate" hreflang="en" href="/domenica/en/simulator/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Armenian:wght@400;500;600&family=Noto+Serif+Armenian:wght@500;600&display=swap" rel="stylesheet"><script>(function(){const lang = "hy";
+try { localStorage.setItem('tkani-lang', lang); } catch (e) {}})();</script><link rel="stylesheet" href="/domenica/_astro/domenica.D0_BCGly.css">
+
+<link rel="stylesheet" href="/domenica/atelier.css">
+<script type="module" src="/domenica/atelier-motion.js"></script>
+<link rel="stylesheet" href="/domenica/configurator/style.css?v=1">
 </head>
-<body>
-  <div class="simulator-shell">
-    <header class="simulator-header">
-      <a class="logo" href="../" aria-label="Domenica">omenica</a>
-      <a class="back-link" href="../catalog/">← Վերադառնալ կատալոգ</a>
-    </header>
-
-    <main>
-      <section class="intro">
-        <div>
-          <p class="eyebrow">Domenica · Alba</p>
-          <h1>Հավաքեք ձեր բազմոցը գործվածքով</h1>
-          <p class="intro-copy">Ընտրեք երանգը կատալոգից և սեղմեք բազմոցի ցանկալի հատվածի վրա՝ գործվածքը կկիրառվի անմիջապես։ Համակարգչում կարող եք պարզապես քաշել այն լուսանկարի վրա։</p>
-        </div>
-        <p class="notice">Էկրանի գույնը կարող է տարբերվել իրական նմուշից։ Պատվիրելուց առաջ ստուգեք գործվածքը նմուշով։</p>
-      </section>
-
-      <section class="workspace" aria-label="Բազմոցի կոնֆիգուրատոր">
-        <aside class="panel palette-panel">
-          <div class="panel-title"><h2>Գործվածքներ</h2><small>20 երանգ</small></div>
-          <input id="fabric-search" class="search" type="search" placeholder="Փնտրել երանգ կամ գույն" aria-label="Փնտրել երանգ կամ գույն">
-          <div class="filter-row">
-            <select id="family-filter" aria-label="Զտել ըստ գույնի">
-              <option value="">Բոլոր գույները</option>
-              <option>Բեժ</option><option>Շագանակագույն</option><option>Կարմիր</option><option>Մոխրագույն</option>
-              <option>Վարդագույն</option><option>Կապույտ</option><option>Նարնջագույն</option><option>Կանաչ</option>
-              <option>Սպիտակ</option><option>Սև</option>
-            </select>
-          </div>
-          <div id="fabric-list" class="fabric-list" aria-label="Երանգների կատալոգ"></div>
-        </aside>
-
-        <section class="stage-card">
-          <div class="stage-top">
-            <p>Ակտիվ հատված՝ <strong id="active-zone">Ձախ նստատեղ</strong></p>
-            <div class="stage-actions">
-              <button class="btn secondary" id="reset" type="button">Վերակայել</button>
-              <button class="btn secondary" id="share" type="button">Կիսվել</button>
-            </div>
-          </div>
-          <div class="sofa-wrap">
-            <canvas id="sofa-canvas" width="1240" height="1141" role="img" aria-label="Ժամանակակից բազմոցի իրական լուսանկար՝ երեսպատման հատված ընտրելու համար"></canvas>
-          </div>
-          <p class="photo-credit">Հիմնական լուսանկար՝ Max Vakhtbovych / Pexels · <a href="https://www.pexels.com/photo/modern-room-interior-with-sofa-at-home-6436741/" target="_blank" rel="noreferrer">աղբյուր</a></p>
-          <button class="legend-toggle" id="legend-toggle" type="button" aria-expanded="false" aria-controls="zone-legend">
-            <span>Բազմոցի հատվածների ցանկ</span><span class="chevron" aria-hidden="true">▾</span>
-          </button>
-          <div class="legend" id="zone-legend" aria-label="Բազմոցի հատվածներ">
-            <button class="part-button" data-part="seatL" type="button">Ձախ նստատեղ</button>
-            <button class="part-button" data-part="seatR" type="button">Աջ նստատեղ</button>
-            <button class="part-button" data-part="baseL" type="button">Ձախ հիմք</button>
-            <button class="part-button" data-part="baseR" type="button">Աջ հիմք</button>
-            <button class="part-button" data-part="arm" type="button">Բազկակալ</button>
-            <button class="part-button" data-part="backL" type="button">Ձախ թիկնակալ</button>
-            <button class="part-button" data-part="backR" type="button">Աջ թիկնակալ</button>
-            <button class="part-button" data-part="pinkL" type="button">Ձախ փոքր բարձ</button>
-            <button class="part-button" data-part="pinkR" type="button">Աջ փոքր բարձ</button>
-            <button class="part-button" data-part="sideRear" type="button">Հետևի կողային բարձ</button>
-            <button class="part-button" data-part="sideFront" type="button">Առջևի կողային բարձ</button>
-          </div>
-        </section>
-
-        <aside class="panel inspector">
-          <div class="panel-title"><h2>Ընտրված է</h2><small id="simulator-status" role="status"></small></div>
-          <div class="current-fabric">
-            <img id="selected-photo" src="/domenica/media/alba/56.webp" alt="Alba 56">
-            <div><strong id="selected-name">Alba 56</strong><span id="selected-family">Սպիտակ</span></div>
-          </div>
-          <label for="apply-code">Կիրառել ակտիվ հատվածի վրա</label>
-          <select id="apply-code" style="width:100%;margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:4px;background:#fff"></select>
-          <button class="btn" id="apply" type="button" style="width:100%">Կիրառել գործվածքը</button>
-          <p class="apply-note">Կամ սեղմեք բազմոցի ցանկալի հատվածի վրա լուսանկարում․ համակարգչում կարող եք նաև քաշել գործվածքի քարտը այնտեղ։</p>
-          <div class="panel-title" style="margin-top:26px"><h3>Ըստ հատվածների</h3></div>
-          <div class="inspector-list">
-            <button class="inspector-row" data-part="seatL" type="button"><i class="inspector-dot"></i><strong>Ձախ նստատեղ</strong><span class="inspector-code">56</span></button>
-            <button class="inspector-row" data-part="seatR" type="button"><i class="inspector-dot"></i><strong>Աջ նստատեղ</strong><span class="inspector-code">56</span></button>
-            <button class="inspector-row" data-part="baseL" type="button"><i class="inspector-dot"></i><strong>Ձախ հիմք</strong><span class="inspector-code">56</span></button>
-            <button class="inspector-row" data-part="baseR" type="button"><i class="inspector-dot"></i><strong>Աջ հիմք</strong><span class="inspector-code">56</span></button>
-            <button class="inspector-row" data-part="arm" type="button"><i class="inspector-dot"></i><strong>Բազկակալ</strong><span class="inspector-code">56</span></button>
-            <button class="inspector-row" data-part="backL" type="button"><i class="inspector-dot"></i><strong>Ձախ թիկնակալ</strong><span class="inspector-code">56</span></button>
-            <button class="inspector-row" data-part="backR" type="button"><i class="inspector-dot"></i><strong>Աջ թիկնակալ</strong><span class="inspector-code">56</span></button>
-            <button class="inspector-row" data-part="pinkL" type="button"><i class="inspector-dot"></i><strong>Ձախ փոքր բարձ</strong><span class="inspector-code">56</span></button>
-            <button class="inspector-row" data-part="pinkR" type="button"><i class="inspector-dot"></i><strong>Աջ փոքր բարձ</strong><span class="inspector-code">56</span></button>
-            <button class="inspector-row" data-part="sideRear" type="button"><i class="inspector-dot"></i><strong>Հետևի կողային բարձ</strong><span class="inspector-code">56</span></button>
-            <button class="inspector-row" data-part="sideFront" type="button"><i class="inspector-dot"></i><strong>Առջևի կողային բարձ</strong><span class="inspector-code">56</span></button>
-          </div>
-        </aside>
-      </section>
-    </main>
+<body class="atelier" data-astro-cid-hkbrpulz><header class="site-header" data-astro-cid-hkbrpulz><div class="wrap bar" data-astro-cid-hkbrpulz><a class="logo" href="/domenica/hy/" data-astro-cid-hkbrpulz aria-label="Domenica">omenica</a><nav class="nav" aria-label="Հիմնական ընտրացանկ" data-astro-cid-hkbrpulz><a href="/domenica/hy/catalog/" data-astro-cid-hkbrpulz>Կատալոգ</a><a href="/domenica/hy/simulator/" aria-current="page" data-astro-cid-hkbrpulz>Կոնֆիգուրատոր</a><a href="/domenica/hy/about/" data-astro-cid-hkbrpulz>Մեր մասին</a><a href="/domenica/hy/contacts/" data-astro-cid-hkbrpulz>Կապ</a></nav><div class="tools" data-astro-cid-hkbrpulz><div class="langs" data-astro-cid-hkbrpulz><a href="/domenica/hy/simulator/" hreflang="hy" lang="hy" aria-current="true" data-keep-query data-astro-cid-hkbrpulz>ՀԱՅ</a><a href="/domenica/ru/simulator/" hreflang="ru" lang="ru" data-keep-query data-astro-cid-hkbrpulz>РУ</a><a href="/domenica/en/simulator/" hreflang="en" lang="en" data-keep-query data-astro-cid-hkbrpulz>EN</a></div><button class="burger" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Ընտրացանկ" data-astro-cid-hkbrpulz><span data-astro-cid-hkbrpulz></span><span data-astro-cid-hkbrpulz></span></button></div></div><nav id="mobile-nav" class="mobile-nav" hidden data-astro-cid-hkbrpulz><a href="/domenica/hy/catalog/" data-astro-cid-hkbrpulz>Կատալոգ</a><a href="/domenica/hy/simulator/" aria-current="page" data-astro-cid-hkbrpulz>Կոնֆիգուրատոր</a><a href="/domenica/hy/about/" data-astro-cid-hkbrpulz>Մեր մասին</a><a href="/domenica/hy/contacts/" data-astro-cid-hkbrpulz>Կապ</a></nav></header>
+<main class="config wrap">
+  <h1>Փորձեք կտորը բազմոցի վրա</h1>
+  <p class="hint">Մատով կամ մկնիկով քաշեք նմուշը բազմոցի մասի վրա։ Կամ սեղմեք մասը և ընտրեք նմուշը։</p>
+  <div class="config-grid">
+    <div class="config-stage">
+      <div id="stage"><canvas id="sofa" width="1800" height="1200" role="img" aria-label="Բազմոցի կոնֆիգուրատոր"></canvas><p id="status" role="status"></p></div>
+      <div id="zones" role="group" aria-label="Բազմոցի կոնֆիգուրատոր"></div>
+    </div>
+    <div class="config-palette">
+      <div id="tabs" role="tablist"></div>
+      <div id="swatches"></div>
+      <div class="config-actions">
+        <button type="button" id="reset">Մաքրել</button>
+        <button type="button" id="share">Կիսվել</button>
+        <a id="more" href="#"></a>
+      </div>
+    </div>
   </div>
-  <script>
-    window.SIMULATOR_I18N = {
-      parts: {
-        seatL: "Ձախ նստատեղ", seatR: "Աջ նստատեղ", baseL: "Ձախ հիմք", baseR: "Աջ հիմք",
-        arm: "Բազկակալ", backL: "Ձախ թիկնակալ", backR: "Աջ թիկնակալ",
-        pinkL: "Ձախ փոքր բարձ", pinkR: "Աջ փոքր բարձ",
-        sideRear: "Հետևի կողային բարձ", sideFront: "Առջևի կողային բարձ"
-      },
-      families: {
-        "Бежевый": "Բեժ", "Коричневый": "Շագանակագույն", "Красный": "Կարմիր", "Серый": "Մոխրագույն",
-        "Розовый": "Վարդագույն", "Синий": "Կապույտ", "Оранжевый": "Նարնջագույն", "Зелёный": "Կանաչ",
-        "Белый": "Սպիտակ", "Чёрный": "Սև"
-      },
-      strings: {
-        emptyResults: "Ոչինչ չի գտնվել։",
-        selectedFamilyHint: function(family) { return family + " · քաշեք լուսանկարի վրա կամ սեղմեք «Կիրառել»"; },
-        appliedTo: function(code, zoneName) { return code + "-ը կիրառվեց «" + zoneName.toLowerCase() + "» հատվածի վրա։"; },
-        resetDone: function(code) { return "Բոլոր հատվածները վերականգնվեցին Alba " + code + "-ին։"; },
-        shareCopied: "Այս կազմաձևման հղումը պատճենվեց։"
-      }
-    };
-  </script>
-  <script src="/domenica/ru/simulator/simulator.js?v=contours-22"></script>
-</body>
-</html>
+</main>
+<script>window.CONFIG = {"lang": "hy", "zones": {"all": "Ամբողջ բազմոցը", "seat": "Նստատեղ", "back-left": "Ձախ մեջք", "back-right": "Աջ մեջք", "arm-left": "Ձախ արմնկակալ", "arm-right": "Աջ արմնկակալ"}, "text": {"base": "Բաց կտավ", "mixed": "տարբեր", "loading": "Կտորը բեռնվում է…", "failed": "Կտորը չբեռնվեց։ Ընտրեք նմուշը կրկին։", "copied": "Հղումը պատճենվեց", "collection": "Հավաքածու"}};</script>
+<script src="/domenica/configurator/app.js?v=1" defer></script>
+<footer class="site-footer" data-astro-cid-hkbrpulz><div class="wrap foot" data-astro-cid-hkbrpulz><div data-astro-cid-hkbrpulz><a class="logo" href="/domenica/hy/" data-astro-cid-hkbrpulz aria-label="Domenica">omenica</a><p data-astro-cid-hkbrpulz>Կահույքի կտորներ դիզայներների և արտադրողների համար</p></div><div class="cols" data-astro-cid-hkbrpulz><div data-astro-cid-hkbrpulz><a href="/domenica/hy/catalog/" data-astro-cid-hkbrpulz>Կատալոգ</a></div><div data-astro-cid-hkbrpulz><a href="/domenica/hy/about/" data-astro-cid-hkbrpulz>Մեր մասին</a><a href="/domenica/hy/contacts/" data-astro-cid-hkbrpulz>Կապ</a></div></div></div><div class="wrap copy" data-astro-cid-hkbrpulz>© 2026 Domenica</div></footer><script type="module" src="/domenica/_astro/Base.astro_astro_type_script_index_0_lang.Dx2vxKS-.js"></script>
+
+</body></html>
