@@ -9,7 +9,6 @@ const shadeVersion = "?v=3";
 // Each family: its folder of rendered layers, its shade list and button label.
 const families = [
   { folder: "yanki", label: "Yanki ", shades: window.yankiShades || [] },
-  { folder: "velour", label: "Велюр ", shades: window.velourShades || [] },
   { folder: "monaco", label: "Monaco ", shades: window.monacoShades || [] },
 ];
 
