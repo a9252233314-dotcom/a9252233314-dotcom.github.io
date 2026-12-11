@@ -15,14 +15,27 @@ const CHIPS = ["all", ...SOFA, "pillows", ...PILLOWS];
 const BASE = "base";
 const CROP = { x: 270, y: 510 };                    // where a pillow render sits in the frame
 
-const FAMILIES = [
+const FAMILIES = [                       // in the catalogue's order
+  { id: "alba", name: "Alba", collection: "alba",
+    codes: ["09", "11", "266", "27", "271", "30", "300", "302", "324", "336", "347", "357", "407", "434", "51", "53", "56", "60", "90", "93"],
+    thumb: code => `/domenica/media/alba/${code}-thumb.webp` },
   { id: "monaco", name: "Monaco", collection: "monaco",
     codes: ["6", "7", "11", "18", "24", "25", "27", "29", "36", "40", "47", "48", "49", "66", "68", "76", "80", "82", "87", "90", "152-66", "152-80", "152-95"],
     thumb: code => `/domenica/media/monaco/${code}-thumb.webp` },
   { id: "yanki", name: "YANKI", collection: "yanki",
     codes: ["01-06", "01-03", "01-04", "14-01", "55-14", "14-02", "55-11", "55-05", "55-07", "55-18", "01-01", "55-19"],
     thumb: code => `${LAYERS}yanki/${code}/swatch.webp` },
+  { id: "leather-k66", name: "K66", collection: "leather-k66", leather: true,
+    codes: ["K66-01", "K66-03", "K66-05", "K66-07", "K66-08", "K66-09", "K66-18", "K66-19", "K66-24", "K66-25", "K66-30", "K66-31", "K66-32", "K66-33", "K66-40", "K66-42", "K66-44", "K66-46", "K66-51", "K66-57", "K66-60", "K66-61", "K66-65", "K66-72", "K66-74", "K66-75", "K66-89"],
+    thumb: code => `/domenica/media/leather-k66/${code}-thumb.webp` },
+  { id: "leather-368", name: "368", collection: "leather-368", leather: true,
+    codes: ["368-02", "368-11", "368-15", "368-17", "368-18", "368-22", "368-25", "368-26", "368-28", "368-30", "368-35", "368-48", "368-64", "368-65", "368-67", "368-71", "368-83", "368-86"],
+    thumb: code => `/domenica/media/leather-368/${code}-thumb.webp` },
+  { id: "leather-tianya", name: "TIANYA", collection: "leather-tianya", leather: true,
+    codes: ["TIANYA-01", "TIANYA-03", "TIANYA-05", "TIANYA-09", "TIANYA-10", "TIANYA-14", "TIANYA-17", "TIANYA-18", "TIANYA-22", "TIANYA-25", "TIANYA-27", "TIANYA-28"],
+    thumb: code => `/domenica/media/leather-tianya/${code}-thumb.webp` },
 ];
+const PICTURES_KEPT = 16;                // a decoded frame is some 8 MB of a phone's memory
 
 const stage = document.querySelector("#stage");
 const canvas = document.querySelector("#sofa");
@@ -74,7 +87,8 @@ function common(zones) {
 function label(fabric) {
   if (fabric === BASE) return CONFIG.text.base;
   const [id, code] = fabric.split(":");
-  return `${FAMILIES.find(item => item.id === id).name} ${code}`;
+  const item = FAMILIES.find(entry => entry.id === id);
+  return item.leather ? code : `${item.name} ${code}`;      // a leather code names its series
 }
 
 // ---------- drawing ----------
@@ -159,7 +173,16 @@ async function show() {
     if (current === revision) setStatus(CONFIG.text.failed);
     return;
   }
-  if (current === revision) { setStatus(""); draw(); }
+  if (current === revision) { setStatus(""); draw(); trim(); }
+}
+
+/** Forget the oldest pictures that are not on screen: there are a hundred fabrics. */
+function trim() {
+  const used = new Set([BASE, ...ZONES.map(pictureOf)]);
+  for (const key of images.keys()) {
+    if (images.size <= PICTURES_KEPT) break;
+    if (!used.has(key)) { images.delete(key); ready.delete(key); }
+  }
 }
 
 const setStatus = message => { status.textContent = message; };
@@ -368,7 +391,7 @@ for (const item of FAMILIES) {
   tab.type = "button";
   tab.setAttribute("role", "tab");
   tab.dataset.family = item.id;
-  tab.textContent = `${item.name} · ${item.codes.length}`;
+  tab.textContent = `${item.leather ? `${CONFIG.text.leather} ` : ""}${item.name} · ${item.codes.length}`;
   tab.addEventListener("click", () => showFamily(item));
   tabs.append(tab);
 }

@@ -16,7 +16,7 @@
 .config-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 14px; }
 .config-actions button, .config-actions a { background: none; border: 0; padding: 4px 0; color: var(--brand); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font: inherit; }
 
-#tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+#tabs { display: flex; flex-wrap: wrap; column-gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 #tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0; min-height: 44px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--ink-2); }
 #tabs button[aria-selected="true"] { color: var(--brand); border-color: var(--brand); }
 
@@ -40,6 +40,8 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   #zones { flex-wrap: nowrap; overflow-x: auto; padding: 0 12px; margin-top: 8px; scrollbar-width: none; }
   #zones button { flex: none; }
   .config-palette { padding: 0 12px; }
+  #tabs { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  #tabs button { flex: none; }
   #swatches { display: flex; overflow-x: auto; gap: 10px; padding: 6px 4px 10px; }
   /* a sideways swipe scrolls the strip, a pull towards the sofa takes the sample */
   .swatch { flex: 0 0 68px; touch-action: pan-x; }
