@@ -16,28 +16,28 @@ const BASE = "base";
 const CROP = { x: 270, y: 510 };                    // where a pillow render sits in the frame
 
 const FAMILIES = [                       // in the catalogue's order
-  { id: "alba", name: "Alba", collection: "alba",
+  { id: "alba", name: "Alba", collection: "alba", cover: "09",
     codes: ["09", "11", "266", "27", "271", "30", "300", "302", "324", "336", "347", "357", "407", "434", "51", "53", "56", "60", "90", "93"],
     thumb: code => `/domenica/media/alba/${code}-thumb.webp` },
-  { id: "monaco", name: "Monaco", collection: "monaco",
+  { id: "monaco", name: "Monaco", collection: "monaco", cover: "66",
     codes: ["6", "7", "11", "18", "24", "25", "27", "29", "36", "40", "47", "48", "49", "66", "68", "76", "80", "82", "87", "90", "152-66", "152-80", "152-95"],
     thumb: code => `/domenica/media/monaco/${code}-thumb.webp` },
-  { id: "yanki", name: "YANKI", collection: "yanki",
+  { id: "yanki", name: "YANKI", collection: "yanki", cover: "01-06",
     codes: ["01-06", "01-03", "01-04", "14-01", "55-14", "14-02", "55-11", "55-05", "55-07", "55-18", "01-01", "55-19"],
     thumb: code => `${LAYERS}yanki/${code}/swatch.webp` },
-  { id: "meteryard", name: "MeterYard", collection: "meteryard",
+  { id: "meteryard", name: "MeterYard", collection: "meteryard", cover: "13",
     codes: ["2", "3", "4", "10", "13", "14", "19", "20", "22", "24"],
     thumb: code => `/domenica/media/meteryard/${code}-thumb.webp` },
-  { id: "leather-k66", name: "K66", collection: "leather-k66", leather: true,
+  { id: "leather-k66", name: "K66", collection: "leather-k66", cover: "K66-40", leather: true,
     codes: ["K66-01", "K66-03", "K66-05", "K66-07", "K66-08", "K66-09", "K66-18", "K66-19", "K66-24", "K66-25", "K66-30", "K66-31", "K66-32", "K66-33", "K66-40", "K66-42", "K66-44", "K66-46", "K66-51", "K66-57", "K66-60", "K66-61", "K66-65", "K66-72", "K66-74", "K66-75", "K66-89"],
     thumb: code => `/domenica/media/leather-k66/${code}-thumb.webp` },
-  { id: "leather-368", name: "368", collection: "leather-368", leather: true,
+  { id: "leather-368", name: "368", collection: "leather-368", cover: "368-11", leather: true,
     codes: ["368-02", "368-11", "368-15", "368-17", "368-18", "368-22", "368-25", "368-26", "368-28", "368-30", "368-35", "368-48", "368-64", "368-65", "368-67", "368-71", "368-83", "368-86"],
     thumb: code => `/domenica/media/leather-368/${code}-thumb.webp` },
-  { id: "leather-tianya", name: "TIANYA", collection: "leather-tianya", leather: true,
+  { id: "leather-tianya", name: "TIANYA", collection: "leather-tianya", cover: "TIANYA-05", leather: true,
     codes: ["TIANYA-01", "TIANYA-03", "TIANYA-05", "TIANYA-09", "TIANYA-10", "TIANYA-14", "TIANYA-17", "TIANYA-18", "TIANYA-22", "TIANYA-25", "TIANYA-27", "TIANYA-28"],
     thumb: code => `/domenica/media/leather-tianya/${code}-thumb.webp` },
-  { id: "leather-rongyue", name: "RONGYUE", collection: "leather-rongyue", leather: true,
+  { id: "leather-rongyue", name: "RONGYUE", collection: "leather-rongyue", cover: "RONGYUE-01", leather: true,
     codes: ["RONGYUE-01", "RONGYUE-03", "RONGYUE-04", "RONGYUE-06", "RONGYUE-08", "RONGYUE-10", "RONGYUE-17", "RONGYUE-18", "RONGYUE-20", "RONGYUE-21", "RONGYUE-22"],
     thumb: code => `/domenica/media/leather-rongyue/${code}-thumb.webp` },
 ];
@@ -252,7 +252,11 @@ function select(zone) {
 
 function showFamily(next) {
   family = next;
-  for (const tab of tabs.children) tab.setAttribute("aria-selected", String(tab.dataset.family === next.id));
+  for (const tab of tabs.querySelectorAll("button")) tab.setAttribute("aria-selected", String(tab.dataset.family === next.id));
+  if (narrow.matches) {          // the cards are one sideways strip there: keep the chosen one in sight
+    const card = tabs.querySelector(`[data-family="${next.id}"]`).getBoundingClientRect(), view = tabs.getBoundingClientRect();
+    if (card.left < view.left || card.right > view.right) tabs.scrollLeft += card.left - view.left - 12;
+  }
   strip.replaceChildren(...next.codes.map(code => {
     const button = document.createElement("button");
     button.type = "button";
@@ -670,14 +674,40 @@ for (const zone of CHIPS) {
   chip.addEventListener("click", () => select(zone));
   chips.append(chip);
 }
-for (const item of FAMILIES) {
-  const tab = document.createElement("button");
-  tab.type = "button";
-  tab.setAttribute("role", "tab");
-  tab.dataset.family = item.id;
-  tab.textContent = `${item.leather ? `${CONFIG.text.leather} ` : ""}${item.name} · ${item.codes.length}`;
-  tab.addEventListener("click", () => showFamily(item));
-  tabs.append(tab);
+// the collections: a card with a picture each, fabrics and faux leather apart
+const SHELVES = {
+  ru: { fabric: "Коллекции тканей", leather: "Искусственная кожа",
+    shades: n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "оттенок" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "оттенка" : "оттенков"}` },
+  en: { fabric: "Fabric collections", leather: "Faux leather", shades: n => `${n} shades` },
+  hy: { fabric: "Գործվածքների հավաքածուներ", leather: "Արհեստական կաշի", shades: n => `${n} երանգ` },
+}[CONFIG.lang] || {};
+for (const kind of ["fabric", "leather"]) {
+  const shelf = document.createElement("div");
+  shelf.className = "shelf";
+  shelf.setAttribute("role", "presentation");
+  const heading = document.createElement("h2");
+  heading.textContent = SHELVES[kind];
+  const row = document.createElement("div");
+  row.setAttribute("role", "presentation");
+  for (const item of FAMILIES.filter(entry => Boolean(entry.leather) === (kind === "leather"))) {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.setAttribute("role", "tab");
+    tab.dataset.family = item.id;
+    const image = new Image();
+    image.src = item.thumb(item.cover);
+    image.alt = "";
+    image.draggable = false;
+    const name = document.createElement("b");
+    name.textContent = item.name;
+    const count = document.createElement("small");
+    count.textContent = SHELVES.shades(item.codes.length);
+    tab.append(image, name, count);
+    tab.addEventListener("click", () => showFamily(item));
+    row.append(tab);
+  }
+  shelf.append(heading, row);
+  tabs.append(shelf);
 }
 restore();
 showFamily(FAMILIES.find(item => [...state.values()][0].startsWith(item.id + ":")) || family);

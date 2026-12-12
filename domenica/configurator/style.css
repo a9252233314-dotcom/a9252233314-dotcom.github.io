@@ -20,9 +20,16 @@
 .config-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 14px; }
 .config-actions button, .config-actions a { background: none; border: 0; padding: 4px 0; color: var(--brand); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font: inherit; }
 
-#tabs { display: flex; flex-wrap: wrap; column-gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
-#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0; min-height: 44px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--ink-2); }
-#tabs button[aria-selected="true"] { color: var(--brand); border-color: var(--brand); }
+#tabs { display: grid; gap: 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; padding-bottom: 14px; }
+#tabs h2 { margin: 0 0 7px; font-family: inherit; font-style: normal; font-size: 11px; font-weight: 700; line-height: 1.3; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); }
+.shelf > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#tabs button { display: grid; align-content: start; gap: 1px; min-width: 0; padding: 3px 3px 6px; background: none; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; text-align: center; color: var(--ink); font-family: inherit; }
+#tabs button:hover { border-color: var(--brand); }
+#tabs button img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; margin-bottom: 4px; pointer-events: none; }
+#tabs button b { font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+#tabs button small { font-size: 10.5px; line-height: 1.2; color: var(--ink-2); white-space: nowrap; }
+#tabs button[aria-selected="true"] { border-color: var(--brand); background: var(--brand); color: var(--paper); }
+#tabs button[aria-selected="true"] small { color: var(--paper); }
 
 #swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
 .swatch { display: grid; gap: 3px; padding: 0; background: none; border: 0; cursor: grab; font-size: 12px; color: var(--ink); text-align: center; font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
@@ -44,8 +51,11 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   #zones { flex-wrap: nowrap; overflow-x: auto; padding: 0 12px; margin-top: 8px; scrollbar-width: none; }
   #zones button { flex: none; }
   .config-palette { padding: 0 12px; }
-  #tabs { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-  #tabs button { flex: none; }
+  #tabs { display: flex; overflow-x: auto; gap: 14px; scrollbar-width: none; padding-bottom: 10px; margin-bottom: 8px; }
+  #tabs button b { font-size: 11.5px; }
+  #tabs button small { font-size: 10px; }
+  .shelf { flex: none; }
+  .shelf > div { grid-template-columns: repeat(4, 70px); gap: 7px; }
   #swatches { display: flex; overflow-x: auto; gap: 10px; padding: 6px 4px 10px; }
   /* a sideways swipe scrolls the strip, a pull towards the sofa takes the sample */
   .swatch { flex: 0 0 68px; touch-action: pan-x; }
