@@ -250,21 +250,51 @@ function select(zone) {
   if (narrow.matches) chips.scrollTo({ left: chip.offsetLeft - chips.offsetLeft - 12, behavior: "smooth" });
 }
 
-function showFamily(next) {
+const kindBar = document.createElement("div");       // MeterYard: one kind of material at a time
+kindBar.id = "kinds";
+strip.before(kindBar);
+
+function showKinds(next, wanted) {
+  const kinds = next.members && window.meterKinds?.(CONFIG.lang).list;
+  kindBar.hidden = !kinds;
+  if (!kinds) return next.members || [next];
+  const id = wanted || (common(zonesOf(selected)) || "").split(":")[0];
+  const active = next.members.find(member => member.id === id) || next.members[0];
+  const row = document.createElement("div");
+  for (const kind of kinds) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${kind.short} · ${next.members.find(member => member.id === kind.id).codes.length}`;
+    button.setAttribute("aria-pressed", String(kind.id === active.id));
+    button.addEventListener("click", () => showFamily(next, kind.id));
+    row.append(button);
+  }
+  const spec = document.createElement("p");
+  const kind = kinds.find(item => item.id === active.id);
+  spec.textContent = `${kind.title}: ${kind.spec}`;
+  kindBar.replaceChildren(row, spec);
+  if (narrow.matches) {
+    const chip = row.querySelector('[aria-pressed="true"]');
+    row.scrollLeft = chip.offsetLeft - row.offsetLeft - 12;
+  }
+  return [active];
+}
+
+function showFamily(next, wanted) {
   family = next;
   for (const tab of tabs.querySelectorAll("button")) tab.setAttribute("aria-selected", String(tab.dataset.family === next.id));
   if (narrow.matches) {          // the cards are one sideways strip there: keep the chosen one in sight
     const card = tabs.querySelector(`[data-family="${next.id}"]`).getBoundingClientRect(), view = tabs.getBoundingClientRect();
     if (card.left < view.left || card.right > view.right) tabs.scrollLeft += card.left - view.left - 12;
   }
-  strip.replaceChildren(...next.codes.map(code => {
+  strip.replaceChildren(...showKinds(next, wanted).flatMap(member => member.codes.map(code => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "swatch";
-    button.dataset.fabric = `${next.id}:${code}`;
+    button.dataset.fabric = `${member.id}:${code}`;
     button.setAttribute("aria-label", `${next.name} ${code}`);
     const image = new Image();
-    image.src = next.thumb(code);
+    image.src = member.thumb(code);
     image.alt = "";
     image.draggable = false;
     image.loading = "lazy";
@@ -272,11 +302,17 @@ function showFamily(next) {
     text.textContent = code;
     button.append(image, text);
     return button;
-  }));
-  strip.scrollLeft = 0;
+  })));
+  strip.scrollLeft = strip.scrollTop = 0;
   more.href = `/domenica/${CONFIG.lang}/fabric/${next.collection}/`;
   more.textContent = `${CONFIG.text.collection} ${next.name} →`;
   controls();
+  const on = strip.querySelector('[aria-pressed="true"]');     // a long list opens on the chosen shade
+  if (on) {
+    const item = on.getBoundingClientRect(), view = strip.getBoundingClientRect();
+    strip.scrollLeft += item.left - view.left - (view.width - item.width) / 2;
+    strip.scrollTop += item.top - view.top - (view.height - item.height) / 2;
+  }
 }
 
 // ---------- which part is under a point of the screen ----------
@@ -674,37 +710,40 @@ for (const zone of CHIPS) {
   chip.addEventListener("click", () => select(zone));
   chips.append(chip);
 }
-// the collections: a card with a picture each, fabrics and faux leather apart
+// the collections: a card with a picture each
 const SHELVES = {
-  ru: { fabric: "Коллекции тканей", leather: "Искусственная кожа · MeterYard",
+  ru: { title: "Коллекции",
     shades: n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "оттенок" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "оттенка" : "оттенков"}` },
-  en: { fabric: "Fabric collections", leather: "Faux leather · MeterYard", shades: n => `${n} shades` },
-  hy: { fabric: "Գործվածքների հավաքածուներ", leather: "Արհեստական կաշի · MeterYard", shades: n => `${n} երանգ` },
+  en: { title: "Collections", shades: n => `${n} shades` },
+  hy: { title: "Հավաքածուներ", shades: n => `${n} երանգ` },
 }[CONFIG.lang] || {};
-for (const kind of ["fabric", "leather"]) {
+// MeterYard is one collection: its woven fabric and its leathers, in that order
+const METER = { id: "meteryard", name: "MeterYard", collection: "meteryard", cover: "13",
+  members: FAMILIES.filter(item => item.id === "meteryard" || item.leather) };
+const cardOf = item => METER.members.includes(item) ? METER : item;
+{
   const shelf = document.createElement("div");
   shelf.className = "shelf";
   shelf.setAttribute("role", "presentation");
   const heading = document.createElement("h2");
-  heading.textContent = SHELVES[kind];
+  heading.textContent = SHELVES.title;
   const row = document.createElement("div");
   row.setAttribute("role", "presentation");
-  for (const item of FAMILIES.filter(entry => Boolean(entry.leather) === (kind === "leather"))) {
+  for (const item of new Set(FAMILIES.map(cardOf))) {
     const tab = document.createElement("button");
     tab.type = "button";
     tab.setAttribute("role", "tab");
     tab.dataset.family = item.id;
+    const members = item.members || [item];
     const image = new Image();
-    image.src = item.thumb(item.cover);
+    image.src = members[0].thumb(item.cover);
     image.alt = "";
     image.draggable = false;
     const name = document.createElement("b");
     name.textContent = item.name;
     const count = document.createElement("small");
-    count.textContent = SHELVES.shades(item.codes.length);
-    tab.append(image, name);
-    if (item.type) tab.append(Object.assign(document.createElement("small"), { textContent: item.type }));
-    tab.append(count);
+    count.textContent = SHELVES.shades(members.reduce((sum, member) => sum + member.codes.length, 0));
+    tab.append(image, name, count);
     tab.addEventListener("click", () => showFamily(item));
     row.append(tab);
   }
@@ -712,7 +751,8 @@ for (const kind of ["fabric", "leather"]) {
   tabs.append(shelf);
 }
 restore();
-showFamily(FAMILIES.find(item => [...state.values()][0].startsWith(item.id + ":")) || family);
+const chosen = FAMILIES.find(item => [...state.values()][0].startsWith(item.id + ":"));
+showFamily(cardOf(chosen || family));
 narrow.addEventListener("change", draw);
 show();
 readZones().then(draw).catch(() => setStatus(CONFIG.text.failed));

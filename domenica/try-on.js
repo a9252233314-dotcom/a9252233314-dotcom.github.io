@@ -14,7 +14,8 @@ if (product && code && match) {
   const update = () => {
     const shade = code.textContent.trim();
     const url = new URL(`/domenica/${lang}/simulator/`, location.origin);
-    url.searchParams.set("fabric", collection);
+    // MeterYard holds several materials: each swatch names its own folder
+    url.searchParams.set("fabric", product.querySelector(`button[data-code="${CSS.escape(shade)}"]`)?.dataset.fabric || collection);
     url.searchParams.set("color", shade);
     link.href = url.pathname + url.search;
     link.setAttribute("aria-label", `${text}: ${product.dataset.name || ""} ${shade}`.trim());

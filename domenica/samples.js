@@ -131,8 +131,10 @@ function collectionPage(api) {
   const current = () => {
     const shade = code.textContent.trim();
     const name = product.dataset.name || collection;
-    const thumb = product.querySelector(`button[data-code="${CSS.escape(shade)}"] img`);
-    return { id: `${collection}:${shade}`, label: shade.startsWith(`${name}-`) ? shade : `${name} ${shade}`, img: thumb?.getAttribute("src") || "" };
+    const swatch = product.querySelector(`button[data-code="${CSS.escape(shade)}"]`);
+    const fabric = swatch?.dataset.fabric || collection;      // MeterYard holds several materials
+    const own = fabric.startsWith("leather-") || shade.startsWith(`${name}-`);     // the code names its series
+    return { id: `${fabric}:${shade}`, label: own ? shade : `${name} ${shade}`, img: swatch?.querySelector("img")?.getAttribute("src") || "" };
   };
   const update = () => { button.textContent = api.has(current().id) ? TEXT.added : TEXT.add; };
   button.addEventListener("click", () => {
