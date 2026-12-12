@@ -7,10 +7,10 @@
 // and shows in /domenica/admin-demo/. Turn demo off before the site goes live.
 window.DOMENICA_ORDER = {
   endpoint: "",
-  whatsapp: "",
+  whatsapp: "37491388728",
   telegram: "",
   email: "",
-  demo: true,
+  demo: false,
 };
 
 // Inside another site's page (embed.js) the configurator shows without the site's header and footer.
