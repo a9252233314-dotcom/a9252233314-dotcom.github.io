@@ -79,7 +79,7 @@
       current = chip;
       chips.forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
       const url = chip.dataset.sofa;
-      const title = `${chip.dataset.name} ${chip.dataset.label}`;
+      const title = chip.dataset.name + (chip.dataset.name.startsWith("MeterYard") ? "-" : " ") + chip.dataset.label;
       sofaLink.href = `/domenica/${lang}/simulator/?fabric=${chip.dataset.slug}&color=${encodeURIComponent(chip.dataset.code)}`;
       const page = chip.dataset.slug.startsWith("leather-") ? "meteryard" : chip.dataset.slug;   // the leathers are MeterYard's
       fabricLink.href = `/domenica/${lang}/fabric/${page}/?color=${encodeURIComponent(chip.dataset.code)}`;

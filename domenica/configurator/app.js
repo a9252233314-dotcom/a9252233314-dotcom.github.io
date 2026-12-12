@@ -34,11 +34,11 @@ const FAMILIES = [                       // in the catalogue's order
   { id: "leather-368", name: "368", collection: "leather-368", cover: "368-11", leather: true, type: "PU",
     codes: ["368-02", "368-11", "368-15", "368-17", "368-18", "368-22", "368-25", "368-26", "368-28", "368-30", "368-35", "368-48", "368-64", "368-65", "368-67", "368-71", "368-83", "368-86"],
     thumb: code => `/domenica/media/leather-368/${code}-thumb.webp` },
-  { id: "leather-tianya", name: "TIANYA", collection: "leather-tianya", cover: "TIANYA-05", leather: true, type: "PU",
-    codes: ["TIANYA-01", "TIANYA-03", "TIANYA-05", "TIANYA-09", "TIANYA-10", "TIANYA-14", "TIANYA-17", "TIANYA-18", "TIANYA-22", "TIANYA-25", "TIANYA-27", "TIANYA-28"],
+  { id: "leather-tianya", name: "TY", collection: "leather-tianya", cover: "TY-05", leather: true, type: "PU",
+    codes: ["TY-01", "TY-03", "TY-05", "TY-09", "TY-10", "TY-14", "TY-17", "TY-18", "TY-22", "TY-25", "TY-27", "TY-28"],
     thumb: code => `/domenica/media/leather-tianya/${code}-thumb.webp` },
-  { id: "leather-rongyue", name: "RONGYUE", collection: "leather-rongyue", cover: "RONGYUE-01", leather: true, type: "PU",
-    codes: ["RONGYUE-01", "RONGYUE-03", "RONGYUE-04", "RONGYUE-06", "RONGYUE-08", "RONGYUE-10", "RONGYUE-17", "RONGYUE-18", "RONGYUE-20", "RONGYUE-21", "RONGYUE-22"],
+  { id: "leather-rongyue", name: "RY", collection: "leather-rongyue", cover: "RY-01", leather: true, type: "PU",
+    codes: ["RY-01", "RY-03", "RY-04", "RY-06", "RY-08", "RY-10", "RY-17", "RY-18", "RY-20", "RY-21", "RY-22"],
     thumb: code => `/domenica/media/leather-rongyue/${code}-thumb.webp` },
 ];
 const PICTURES_KEPT = 16;                // a decoded frame is some 8 MB of a phone's memory
@@ -94,7 +94,9 @@ function label(fabric) {
   if (fabric === BASE) return CONFIG.text.base;
   const [id, code] = fabric.split(":");
   const item = FAMILIES.find(entry => entry.id === id);
-  return item.leather ? code : `${item.name} ${code}`;      // a leather code names its series
+  if (item.leather) return `MeterYard ${code}`;             // a leather code names its article
+  if (item.id === "meteryard") return `MeterYard WD24107A-${code}`;
+  return `${item.name} ${code}`;
 }
 
 // ---------- drawing ----------

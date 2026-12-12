@@ -355,7 +355,7 @@
 .h-my-panel.is-open .h-my-plate { right: auto; left: 10px; bottom: 10px; width: min(340px, calc(100% - 20px)); padding: 14px 18px 16px; }
 .h-my-kind { color: var(--accent); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 :lang(hy) .h-my-kind { letter-spacing: .01em; }
-.h-my-name { font: italic 500 clamp(16px, 1.55vw, 24px)/1.1 var(--display); color: var(--brand); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-my-name { font: italic 500 clamp(16px, 1.55vw, 24px)/1.1 var(--display); color: var(--brand); overflow-wrap: break-word; }
 .h-my-panel.is-open .h-my-name { font-size: clamp(22px, 2vw, 34px); }
 .h-my-more { display: none; }
 .h-my-panel.is-open .h-my-more { display: grid; gap: 10px; padding-top: 6px; }

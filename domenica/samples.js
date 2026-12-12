@@ -30,8 +30,16 @@ const TEXT = {
 
 const ICON = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.700 6.700 0 0 1-3.4-3c-.3-.4.300-.4.700-1.300.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.300-.2.300-.9.900-.9 2.200s.9 2.500 1.100 2.700c.1.200 1.900 2.900 4.500 4 1.700.700 2.300.8 3.200.600.500-.1 1.500-.6 1.700-1.200.2-.600.2-1.100.2-1.200-.1-.1-.3-.2-.5-.3Z"/></svg>';
 
+// MeterYard is signed by article; a basket saved earlier gets today's names
+const full = (fabric, shade) => fabric === "meteryard" ? `MeterYard WD24107A-${shade}` : fabric.startsWith("leather-") ? `MeterYard ${shade}` : "";
+const renamed = item => {
+  const today = text => String(text || "").replace(/TIANYA-(?=\d)/g, "TY-").replace(/RONGYUE-(?=\d)/g, "RY-");
+  const id = today(item.id), [fabric, shade] = id.split(":");
+  return { id, img: today(item.img), label: full(fabric, shade) || item.label };
+};
+
 const read = () => {
-  try { return JSON.parse(localStorage.getItem(KEY) || "[]").filter(item => item && item.id && item.label).slice(0, MAX); }
+  try { return JSON.parse(localStorage.getItem(KEY) || "[]").filter(item => item && item.id && item.label).slice(0, MAX).map(renamed); }
   catch { return []; }
 };
 let items = read();
@@ -133,8 +141,8 @@ function collectionPage(api) {
     const name = product.dataset.name || collection;
     const swatch = product.querySelector(`button[data-code="${CSS.escape(shade)}"]`);
     const fabric = swatch?.dataset.fabric || collection;      // MeterYard holds several materials
-    const own = fabric.startsWith("leather-") || shade.startsWith(`${name}-`);     // the code names its series
-    return { id: `${fabric}:${shade}`, label: own ? shade : `${name} ${shade}`, img: swatch?.querySelector("img")?.getAttribute("src") || "" };
+    const own = shade.startsWith(`${name}-`);                  // the code names its series
+    return { id: `${fabric}:${shade}`, label: full(fabric, shade) || (own ? shade : `${name} ${shade}`), img: swatch?.querySelector("img")?.getAttribute("src") || "" };
   };
   const update = () => { button.textContent = api.has(current().id) ? TEXT.added : TEXT.add; };
   button.addEventListener("click", () => {
