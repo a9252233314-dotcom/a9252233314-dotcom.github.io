@@ -25,6 +25,9 @@ const FAMILIES = [                       // in the catalogue's order
   { id: "yanki", name: "YANKI", collection: "yanki",
     codes: ["01-06", "01-03", "01-04", "14-01", "55-14", "14-02", "55-11", "55-05", "55-07", "55-18", "01-01", "55-19"],
     thumb: code => `${LAYERS}yanki/${code}/swatch.webp` },
+  { id: "meteryard", name: "MeterYard", collection: "meteryard",
+    codes: ["2", "3", "4", "10", "13", "14", "19", "20", "22", "24"],
+    thumb: code => `/domenica/media/meteryard/${code}-thumb.webp` },
   { id: "leather-k66", name: "K66", collection: "leather-k66", leather: true,
     codes: ["K66-01", "K66-03", "K66-05", "K66-07", "K66-08", "K66-09", "K66-18", "K66-19", "K66-24", "K66-25", "K66-30", "K66-31", "K66-32", "K66-33", "K66-40", "K66-42", "K66-44", "K66-46", "K66-51", "K66-57", "K66-60", "K66-61", "K66-65", "K66-72", "K66-74", "K66-75", "K66-89"],
     thumb: code => `/domenica/media/leather-k66/${code}-thumb.webp` },
@@ -196,9 +199,39 @@ function apply(target, fabric) {
   remember();
 }
 
+// ---------- the fabric from near ----------
+
+const CLOSE_UPS = new Set(["meteryard"]);            // collections that have close-up renders
+const NEAR_TEXT = { ru: ["Вблизи", "Весь диван"], en: ["Close up", "Whole sofa"], hy: ["Մոտիկից", "Ամբողջ բազմոցը"] }[CONFIG.lang];
+const photo = Object.assign(new Image(), { id: "near", alt: "" });
+const closer = Object.assign(document.createElement("button"), { id: "closer", type: "button" });
+let near = false;
+stage.append(photo, closer);
+
+/** The close-up is the same corner of the sofa rendered large, in the fabric of the chosen part, else of the seat. */
+function showNear() {
+  const fabric = state.get(SOFA.includes(selected) ? selected : "seat");
+  const [collection, code] = fabric.split(":");
+  const has = CLOSE_UPS.has(collection);
+  near = near && has;
+  closer.hidden = !has;
+  stage.classList.toggle("near", near);
+  if (!has) return;
+  closer.textContent = near ? NEAR_TEXT[1] : `${NEAR_TEXT[0]}: ${label(fabric)}`;
+  if (near) {
+    photo.src = `${LAYERS}${collection}/${code}/close.webp`;
+    photo.alt = label(fabric);
+  }
+}
+
+closer.addEventListener("click", () => { near = !near; showNear(); if (EMBED) resized(); });
+photo.addEventListener("click", () => { near = false; showNear(); });
+photo.addEventListener("load", () => { if (EMBED) resized(); });
+
 // ---------- controls ----------
 
 function controls() {
+  showNear();
   for (const chip of chips.children) {
     const target = chip.dataset.zone;
     const fabric = common(zonesOf(target));
@@ -275,6 +308,7 @@ function moveDrag(event) {
     load(drag.button.dataset.fabric).catch(() => {});
     load(`pillow:${drag.button.dataset.fabric}`).catch(() => {});
     document.body.classList.add("dragging");
+    if (near) { near = false; showNear(); }
   }
   event.preventDefault();
   // under a finger the sample would be hidden, so it floats above and drops where it is seen
