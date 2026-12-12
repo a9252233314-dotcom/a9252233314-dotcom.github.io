@@ -327,13 +327,25 @@ canvas.addEventListener("click", event => {
 
 // ---------- address, reset, share ----------
 
-function remember() {
+const EMBED = new URLSearchParams(location.search).get("embed") === "1";
+const CHANNELS = ["endpoint", "whatsapp", "telegram", "email"];
+const KEPT = ["embed", ...CHANNELS];                 // an embedded page keeps how it was embedded
+
+/** This page with the chosen fabrics; a link to share leaves out how it was embedded. */
+function link(keep) {
   const url = new URL(location.href);
+  const query = new URLSearchParams(location.search);
   url.search = "";
+  if (keep) for (const key of KEPT) if (query.has(key)) url.searchParams.set(key, query.get(key));
   if ([...state.values()].some(fabric => fabric !== BASE)) {
     url.searchParams.set("set", ZONES.map(zone => state.get(zone)).join(","));
   }
-  history.replaceState(null, "", url);
+  return url;
+}
+
+function remember() {
+  history.replaceState(null, "", link(true));
+  if (EMBED) resized();
 }
 
 function restore() {
@@ -351,10 +363,222 @@ function restore() {
 document.querySelector("#reset").addEventListener("click", () => { selected = "all"; apply("all", BASE); });
 document.querySelector("#share").addEventListener("click", async () => {
   try {
-    if (navigator.share && narrow.matches) await navigator.share({ url: location.href });
-    else { await navigator.clipboard.writeText(location.href); setStatus(CONFIG.text.copied); }
+    const url = link(false).href;
+    if (navigator.share && narrow.matches) await navigator.share({ url });
+    else { await navigator.clipboard.writeText(url); setStatus(CONFIG.text.copied); }
   } catch { /* closed by the visitor */ }
 });
+
+// ---------- a request with the chosen fabrics ----------
+
+const ORDER_TEXT = {
+  ru: {
+    button: "Оставить заявку", title: "Заявка на диван", lead: "Мы получим ваш выбор тканей и свяжемся с вами.",
+    choice: "Ваш выбор", name: "Имя", contact: "Телефон или e-mail", note: "Комментарий (необязательно)",
+    send: "Отправить заявку", demo: "Отправить заявку (демо)", via: "Отправить через",
+    close: "Закрыть", required: "Укажите имя и как с вами связаться.", sending: "Отправляем…",
+    sent: "Спасибо! Заявка отправлена, мы скоро свяжемся с вами.", failed: "Не удалось отправить. Попробуйте ещё раз.",
+    opened: "Откроется переписка, текст заявки уже вставлен: осталось нажать «Отправить».",
+    copied: "Текст заявки скопирован: вставьте его в открывшийся чат.",
+    saved: "Демо: заявка сохранена в этом браузере и видна в панели Domenica.",
+    subject: "Заявка с конфигуратора Domenica", link: "Конфигурация",
+  },
+  en: {
+    button: "Send a request", title: "Request for this sofa", lead: "We'll get your choice of fabrics and contact you.",
+    choice: "Your choice", name: "Name", contact: "Phone or email", note: "Comment (optional)",
+    send: "Send request", demo: "Send request (demo)", via: "Send via",
+    close: "Close", required: "Please give your name and how to reach you.", sending: "Sending…",
+    sent: "Thank you! Your request is sent, we'll be in touch soon.", failed: "Couldn't send it. Please try again.",
+    opened: "A chat opens with the request already typed in: just press Send.",
+    copied: "The request is copied: paste it into the chat that opens.",
+    saved: "Demo: the request is saved in this browser and shows in the Domenica panel.",
+    subject: "Request from the Domenica configurator", link: "Configuration",
+  },
+  hy: {
+    button: "Թողնել հայտ", title: "Հայտ բազմոցի համար", lead: "Մենք կստանանք ձեր ընտրած գործվածքները և կկապվենք ձեզ հետ։",
+    choice: "Ձեր ընտրությունը", name: "Անուն", contact: "Հեռախոս կամ էլ. փոստ", note: "Մեկնաբանություն (ըստ ցանկության)",
+    send: "Ուղարկել հայտը", demo: "Ուղարկել հայտը (դեմո)", via: "Ուղարկել",
+    close: "Փակել", required: "Նշեք ձեր անունը և ինչպես կապվել ձեզ հետ։", sending: "Ուղարկվում է…",
+    sent: "Շնորհակալություն։ Հայտն ուղարկված է, շուտով կկապվենք ձեզ հետ։", failed: "Չհաջողվեց ուղարկել։ Փորձեք կրկին։",
+    opened: "Կբացվի զրույցը՝ հայտի տեքստով․ մնում է սեղմել «Ուղարկել»։",
+    copied: "Հայտի տեքստը պատճենված է․ տեղադրեք այն բացված զրույցում։",
+    saved: "Դեմո․ հայտը պահված է այս դիտարկիչում և երևում է Domenica-ի վահանակում։",
+    subject: "Հայտ Domenica կոնֆիգուրատորից", link: "Կոնֆիգուրացիա",
+  },
+}[CONFIG.lang] || null;
+
+/** Where requests go: the site's settings, or the embedding site's own channels. */
+function orderChannels() {
+  const settings = window.DOMENICA_ORDER || {};
+  const query = new URLSearchParams(location.search);
+  const own = EMBED && window.parent !== window && CHANNELS.some(key => query.get(key));
+  const pick = key => (own ? query.get(key) : settings[key]) || "";
+  const channels = Object.fromEntries(CHANNELS.map(key => [key, pick(key).trim()]));
+  channels.whatsapp = channels.whatsapp.replace(/\D/g, "");
+  channels.telegram = channels.telegram.replace(/^@/, "");
+  channels.demo = !CHANNELS.some(key => channels[key]) && Boolean(settings.demo);
+  return channels;
+}
+
+/** The chosen fabrics, a part at a time; a fabric shared by the sofa or the pillows once. */
+function choiceLines() {
+  const lines = [];
+  for (const [group, zones] of [["all", SOFA], ["pillows", PILLOWS]]) {
+    const one = common(zones);
+    if (one) lines.push([CONFIG.zones[group], label(one)]);
+    else for (const zone of zones) lines.push([CONFIG.zones[zone], label(state.get(zone))]);
+  }
+  return lines;
+}
+
+function setUpOrder() {
+  const channels = orderChannels();
+  const ways = ["whatsapp", "telegram", "email"].filter(key => channels[key]);
+  if (!ORDER_TEXT || !(channels.endpoint || ways.length || channels.demo)) return;
+  const T = ORDER_TEXT;
+
+  const open = document.createElement("button");
+  open.type = "button";
+  open.id = "order";
+  open.textContent = T.button;
+  document.querySelector(".config-actions").prepend(open);
+
+  const dialog = document.createElement("dialog");
+  dialog.id = "order-dialog";
+  dialog.setAttribute("aria-labelledby", "order-title");
+  dialog.innerHTML = `
+    <form method="dialog" novalidate>
+      <button type="button" class="order-close" aria-label=""></button>
+      <h2 id="order-title"></h2>
+      <p class="order-lead"></p>
+      <div class="order-choice"><img alt=""><div><h3></h3><dl></dl></div></div>
+      <label><span data-t="name"></span><input name="name" autocomplete="name" required maxlength="80"></label>
+      <label><span data-t="contact"></span><input name="contact" autocomplete="tel" required maxlength="120"></label>
+      <label><span data-t="note"></span><textarea name="note" rows="3" maxlength="1000"></textarea></label>
+      <div class="order-send"></div>
+      <p class="order-status" role="status"></p>
+    </form>`;
+  const form = dialog.querySelector("form");
+  dialog.querySelector(".order-close").setAttribute("aria-label", T.close);
+  dialog.querySelector(".order-close").textContent = "×";
+  dialog.querySelector("h2").textContent = T.title;
+  dialog.querySelector(".order-lead").textContent = T.lead;
+  dialog.querySelector("h3").textContent = T.choice;
+  for (const span of dialog.querySelectorAll("[data-t]")) span.textContent = T[span.dataset.t];
+  const send = dialog.querySelector(".order-send");
+  const status = dialog.querySelector(".order-status");
+  const submit = (value, text) => {
+    const button = document.createElement("button");
+    button.type = "submit";
+    button.value = value;
+    button.textContent = text;
+    send.append(button);
+  };
+  if (channels.endpoint) submit("endpoint", T.send);
+  else if (ways.length) {
+    const lead = document.createElement("span");
+    lead.textContent = T.via;
+    send.append(lead);
+    const names = { whatsapp: "WhatsApp", telegram: "Telegram", email: "E-mail" };
+    for (const way of ways) submit(way, names[way]);
+  } else submit("demo", T.demo);
+  // inside another site the form opens in place, under the button, where the visitor is looking
+  if (EMBED) document.querySelector(".config-actions").after(dialog);
+  else document.body.append(dialog);
+
+  const fill = () => {
+    const list = dialog.querySelector("dl");
+    list.replaceChildren(...choiceLines().flatMap(([part, fabric]) => {
+      const term = document.createElement("dt"), value = document.createElement("dd");
+      term.textContent = part;
+      value.textContent = fabric;
+      return [term, value];
+    }));
+    try { dialog.querySelector(".order-choice img").src = canvas.toDataURL("image/jpeg", 0.8); } catch { /* not drawn yet */ }
+    status.textContent = "";
+  };
+
+  open.addEventListener("click", () => {
+    fill();
+    if (EMBED) { dialog.show(); resized(); } else dialog.showModal();
+    form.elements.name.focus();
+  });
+  dialog.querySelector(".order-close").addEventListener("click", () => { dialog.close(); if (EMBED) resized(); });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const way = event.submitter ? event.submitter.value : send.querySelector("button").value;
+    const values = Object.fromEntries(["name", "contact", "note"].map(key => [key, form.elements[key].value.trim()]));
+    if (!values.name || !values.contact) { status.textContent = T.required; return; }
+    const lines = choiceLines();
+    const address = link(false).href;
+    const message = [
+      T.subject, "",
+      ...lines.map(([part, fabric]) => `${part}: ${fabric}`), "",
+      `${T.name}: ${values.name}`, `${T.contact}: ${values.contact}`,
+      ...(values.note ? [`${T.note.replace(/\s*\(.*\)$/, "")}: ${values.note}`] : []), "",
+      `${T.link}: ${address}`,
+    ].join("\n");
+
+    if (way === "endpoint") {
+      for (const button of send.querySelectorAll("button")) button.disabled = true;
+      status.textContent = T.sending;
+      try {
+        const response = await fetch(channels.endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ ...values, choice: Object.fromEntries(lines), link: address, lang: CONFIG.lang, message }),
+        });
+        if (!response.ok) throw new Error(response.status);
+        form.reset();
+        status.textContent = T.sent;
+      } catch {
+        status.textContent = T.failed;
+      } finally {
+        for (const button of send.querySelectorAll("button")) button.disabled = false;
+      }
+    } else if (way === "whatsapp") {
+      window.open(`https://wa.me/${channels.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+      status.textContent = T.opened;
+    } else if (way === "telegram") {
+      try { await navigator.clipboard.writeText(message); } catch { /* the chat opens anyway */ }
+      window.open(`https://t.me/${encodeURIComponent(channels.telegram)}`, "_blank", "noopener");
+      status.textContent = T.copied;
+    } else if (way === "email") {
+      location.href = `mailto:${channels.email}?subject=${encodeURIComponent(T.subject)}&body=${encodeURIComponent(message)}`;
+      status.textContent = T.opened;
+    } else {
+      try {
+        const saved = JSON.parse(localStorage.getItem("domenica-requests") || "[]");
+        saved.unshift({ ...values, choice: lines, link: address, created_at: new Date().toISOString().slice(0, 19).replace("T", " ") });
+        localStorage.setItem("domenica-requests", JSON.stringify(saved.slice(0, 50)));
+        form.reset();
+        status.textContent = T.saved;
+      } catch {
+        status.textContent = T.failed;
+      }
+    }
+    if (EMBED) resized();
+  });
+}
+
+// ---------- inside another site (embed.js) ----------
+
+/** Tell the embedding page how tall the configurator is, so it shows without a scroll bar of its own. */
+function resized() {
+  if (!EMBED || window.parent === window) return;
+  const height = Math.ceil(document.querySelector("main").getBoundingClientRect().bottom + scrollY);
+  window.parent.postMessage({ domenica: "height", value: height }, "*");
+}
+
+if (EMBED) {
+  for (const anchor of document.querySelectorAll("main a")) { anchor.target = "_blank"; anchor.rel = "noopener"; }
+  more.target = "_blank";
+  more.rel = "noopener";
+  if (window.ResizeObserver) new ResizeObserver(resized).observe(document.querySelector("main"));
+  addEventListener("load", resized);
+}
+setUpOrder();
 
 // ---------- start ----------
 

@@ -122,7 +122,9 @@ function renderRequest(request) {
   const card = document.createElement('article');
   card.className = 'request';
   const title = document.createElement('strong');
-  title.textContent = `${request.code.startsWith('V') ? 'Велюр' : 'Alba'} ${request.code} · ${request.name}`;
+  title.textContent = request.choice
+    ? `Диван · ${request.name}`
+    : `${request.code.startsWith('V') ? 'Велюр' : 'Alba'} ${request.code} · ${request.name}`;
   const time = document.createElement('time');
   const date = new Date(request.created_at.replace(' ', 'T') + 'Z');
   time.dateTime = date.toISOString();
@@ -134,6 +136,15 @@ function renderRequest(request) {
     const note = document.createElement('p');
     note.textContent = request.note;
     card.append(note);
+  }
+  if (request.choice) {
+    const list = document.createElement('p');
+    list.textContent = request.choice.map(([part, fabric]) => `${part}: ${fabric}`).join(' · ');
+    const open = document.createElement('a');
+    open.href = request.link;
+    open.target = '_blank';
+    open.textContent = 'Открыть конфигурацию ↗';
+    card.append(list, open);
   }
   requestList.append(card);
 }

@@ -9,7 +9,7 @@ export async function loadPanel() {
   const response = await fetch('./palette.json');
   if (!response.ok) throw new Error('Palette unavailable');
   const palette = await response.json();
-  return { palette, shades: await readShades(), requests: [] };
+  return { palette, shades: await readShades(), requests: readRequests() };
 }
 
 export async function readShades() {
@@ -37,4 +37,8 @@ export async function saveShade({ code, stock, image }) {
     tx.oncomplete = () => resolve(saved);
     tx.onabort = () => reject(tx.error);
   });
+}
+/** Requests sent from the configurator in demo mode: kept in this browser only. */
+export function readRequests() {
+  try { return JSON.parse(localStorage.getItem('domenica-requests') || '[]'); } catch { return []; }
 }

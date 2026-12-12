@@ -46,3 +46,36 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   /* a sideways swipe scrolls the strip, a pull towards the sofa takes the sample */
   .swatch { flex: 0 0 68px; touch-action: pan-x; }
 }
+
+/* ---------- request with the chosen fabrics ---------- */
+.config-actions #order { flex-basis: 100%; padding: 12px 18px; background: var(--brand); color: var(--paper); text-decoration: none; border-radius: 6px; font-weight: 600; text-align: center; }
+.config-actions #order:hover { filter: brightness(1.08); }
+#order-dialog { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px rgb(0 0 0 / .3); }
+#order-dialog::backdrop { background: rgb(20 16 12 / .45); }
+#order-dialog form { position: relative; display: grid; gap: 12px; padding: 22px clamp(16px, 4vw, 28px) 20px; }
+#order-dialog h2 { margin: 0; padding-right: 36px; font: italic 500 clamp(26px, 4vw, 34px)/1.05 var(--display); color: var(--brand); }
+.order-lead { margin: -4px 0 0; color: var(--ink-2); font-size: 14px; }
+.order-close { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border: 0; background: none; font-size: 28px; line-height: 1; color: var(--ink-2); cursor: pointer; }
+.order-choice { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: start; padding: 10px; background: var(--paper-2); border-radius: 6px; }
+.order-choice img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; }
+.order-choice h3 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.order-choice dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; font-size: 13px; }
+.order-choice dt { color: var(--ink-2); }
+.order-choice dd { margin: 0; font-weight: 600; }
+#order-dialog label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+#order-dialog input, #order-dialog textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-family: inherit; font-size: 16px; line-height: 1.3; color: var(--ink); }
+#order-dialog input:focus, #order-dialog textarea:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: transparent; }
+.order-send { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.order-send span { flex-basis: 100%; font-size: 13px; color: var(--ink-2); }
+.order-send button { flex: 1 1 auto; min-height: 46px; padding: 10px 16px; border: 0; border-radius: 6px; background: var(--brand); color: var(--paper); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; }
+.order-send button:disabled { opacity: .6; cursor: progress; }
+.order-status { margin: 0; font-size: 14px; }
+.order-status:empty { display: none; }
+@media (max-width: 480px) { .order-choice { grid-template-columns: 1fr; } }
+
+/* ---------- inside another site (embed.js) ---------- */
+.embed .site-header, .embed .site-footer { display: none; }
+.embed .config { padding-block: 10px 16px; }
+.embed .config h1 { font-size: clamp(26px, 3.6vw, 42px); }
+.embed .config-stage { position: static; }
+.embed #order-dialog[open] { position: static; width: auto; max-height: none; margin: 14px 0 0; box-shadow: none; border: 1px solid var(--line); }

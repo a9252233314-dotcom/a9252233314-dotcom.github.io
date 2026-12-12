@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Конфигуратор Domenica на чужом сайте — пример</title>
+  <style>
+    :root { --ink: #1d1d1f; --muted: #6b6b70; --line: #e4e2dd; --accent: #2f5d50; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #f6f5f2; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(16px, 4vw, 48px); background: #fff; border-bottom: 1px solid var(--line); }
+    .bar b { font-size: 18px; letter-spacing: .02em; }
+    .bar nav { display: flex; gap: 18px; font-size: 14px; color: var(--muted); }
+    .note { margin: 0; padding: 10px clamp(16px, 4vw, 48px); background: #fff7e0; border-bottom: 1px solid #f0e2b4; font-size: 14px; }
+    main { max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px) 60px; }
+    h1 { margin: 0 0 6px; font-size: clamp(26px, 3.4vw, 38px); }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 64ch; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: clamp(8px, 2vw, 20px); }
+    h2 { margin: 40px 0 8px; font-size: 22px; }
+    pre { margin: 0; padding: 14px 16px; overflow-x: auto; background: #1f2421; color: #e8efe9; border-radius: 8px; font: 13px/1.5 ui-monospace, Menlo, monospace; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; border: 1px solid var(--line); }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #faf9f6; font-weight: 600; }
+    code { font: 13px ui-monospace, Menlo, monospace; background: #efeee9; padding: 1px 5px; border-radius: 4px; }
+    td code { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header class="bar"><b>Мебельная фабрика «Пример»</b><nav><span>Диваны</span><span>Кресла</span><span>Контакты</span></nav></header>
+  <p class="note">Это выдуманный сайт мебельщика: так конфигуратор Domenica выглядит, когда его вставили на чужую страницу одной строкой кода.</p>
+  <main>
+    <h1>Диван «Лофт» — выберите ткань</h1>
+    <p class="lead">Перетащите образец на любую часть дивана или подушку. Понравилось — оставьте заявку прямо здесь.</p>
+
+    <div class="card">
+      <script src="/domenica/configurator/embed.js" data-lang="ru" async></script>
+    </div>
+
+    <h2>Как вставить на свой сайт</h2>
+    <p>Одна строка в любом месте страницы, где должен быть конфигуратор:</p>
+    <pre>&lt;script src="https://a9252233314-dotcom.github.io/domenica/configurator/embed.js" data-lang="ru" async&gt;&lt;/script&gt;</pre>
+
+    <h2>Настройки</h2>
+    <table>
+      <tr><th>Атрибут</th><th>Что делает</th></tr>
+      <tr><td><code>data-lang</code></td><td>Язык: <code>ru</code>, <code>en</code> или <code>hy</code>.</td></tr>
+      <tr><td><code>data-whatsapp</code></td><td>Номер, на который уйдут заявки с этого сайта, например <code>37491000000</code>.</td></tr>
+      <tr><td><code>data-telegram</code></td><td>Имя пользователя в Telegram без @.</td></tr>
+      <tr><td><code>data-email</code></td><td>Почта для заявок.</td></tr>
+      <tr><td><code>data-endpoint</code></td><td>Адрес, который принимает заявку как JSON (Formspree, Google Apps Script, свой сервер).</td></tr>
+      <tr><td><code>data-set</code></td><td>С каких тканей начать — как в ссылке «Поделиться», параметр <code>set</code>.</td></tr>
+      <tr><td><code>data-target</code></td><td>CSS-селектор блока, куда вставить конфигуратор, если не прямо под строкой.</td></tr>
+    </table>
+    <p>Без своих каналов заявки идут туда, куда указано в <code>/domenica/configurator/settings.js</code>.</p>
+  </main>
+</body>
+</html>
