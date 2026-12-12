@@ -34,6 +34,9 @@ const FAMILIES = [                       // in the catalogue's order
   { id: "leather-tianya", name: "TIANYA", collection: "leather-tianya", leather: true,
     codes: ["TIANYA-01", "TIANYA-03", "TIANYA-05", "TIANYA-09", "TIANYA-10", "TIANYA-14", "TIANYA-17", "TIANYA-18", "TIANYA-22", "TIANYA-25", "TIANYA-27", "TIANYA-28"],
     thumb: code => `/domenica/media/leather-tianya/${code}-thumb.webp` },
+  { id: "leather-rongyue", name: "RONGYUE", collection: "leather-rongyue", leather: true,
+    codes: ["RONGYUE-01", "RONGYUE-03", "RONGYUE-04", "RONGYUE-06", "RONGYUE-08", "RONGYUE-10", "RONGYUE-17", "RONGYUE-18", "RONGYUE-20", "RONGYUE-21", "RONGYUE-22"],
+    thumb: code => `/domenica/media/leather-rongyue/${code}-thumb.webp` },
 ];
 const PICTURES_KEPT = 16;                // a decoded frame is some 8 MB of a phone's memory
 

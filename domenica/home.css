@@ -173,7 +173,7 @@
 :lang(hy) .h-chapter-name { letter-spacing: .02em; }
 
 /* ---------- collection cards ---------- */
-.h-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 30px); margin-top: clamp(30px, 4vw, 60px); }
+.h-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 30px); margin-top: clamp(30px, 4vw, 60px); }
 .h-card {
   --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
   display: grid; gap: 14px; color: var(--ink); text-decoration: none;
@@ -211,6 +211,12 @@
 .h-card-open { color: var(--brand); font-weight: 600; }
 .h-card-open [aria-hidden] { display: inline-block; transition: translate .3s; }
 .h-card:hover .h-card-open [aria-hidden] { translate: 5px 0; }
+/* the last tile of the grid: to the configurator */
+.h-card-try { display: flex; flex-direction: column; justify-content: space-between; align-self: start; aspect-ratio: 4 / 3.3; padding: clamp(16px, 2vw, 30px); border: 1px dashed var(--brand); color: var(--brand); transition: background .3s, color .3s; }
+.h-card-try-text { font: italic 500 clamp(21px, 2.4vw, 38px)/1.05 var(--display); overflow-wrap: anywhere; }
+:lang(hy) .h-card-try-text { font-size: clamp(16px, 2.1vw, 30px); }
+.h-card-try-arrow { align-self: end; font-size: 28px; }
+.h-card-try:hover, .h-card-try:focus-visible { background: var(--brand); color: var(--paper); }
 
 /* ---------- split chapters ---------- */
 .h-split { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(30px, 6vw, 110px); }
