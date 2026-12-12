@@ -65,7 +65,7 @@ const scratch = Object.assign(document.createElement("canvas"), { width: WIDTH, 
 function source(key) {
   if (key === BASE) return "/domenica/configurator/base.webp";
   const [first, second, third] = key.split(":");
-  if (first !== "pillow") return `${LAYERS}${first}/${second}/sofa.webp?v=3`;
+  if (first !== "pillow") return `${LAYERS}${first}/${second}/sofa.webp?v=4`;
   return `/domenica/configurator/pillows/${third ? `${second}/${third}` : second}.webp`;
 }
 
@@ -616,6 +616,29 @@ if (EMBED) {
   addEventListener("load", resized);
 }
 setUpOrder();
+
+// ---------- the chosen fabrics into the samples basket (samples.js) ----------
+
+function basketButton() {
+  const basket = window.DomenicaSamples;
+  const button = Object.assign(document.createElement("button"), { type: "button", id: "samples-add" });
+  const chosen = () => [...new Set(state.values())].filter(fabric => fabric !== BASE).map(fabric => {
+    const [family, code] = fabric.split(":");
+    const item = FAMILIES.find(entry => entry.id === family);
+    return { id: fabric, label: label(fabric), img: item.thumb(code) };
+  });
+  const rest = () => { button.textContent = basket.text.add; };
+  rest();
+  button.addEventListener("click", () => {
+    const entries = chosen();
+    button.textContent = !entries.length ? basket.text.choose : basket.add(entries) ? basket.text.added : basket.text.full;
+    setTimeout(rest, 2500);
+  });
+  document.querySelector("#reset").before(button);
+}
+// samples.js loads after this script, but do not depend on the order
+if (window.DomenicaSamples) basketButton();
+else document.addEventListener("samples-ready", basketButton, { once: true });
 
 // ---------- start ----------
 
