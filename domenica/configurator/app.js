@@ -28,16 +28,16 @@ const FAMILIES = [                       // in the catalogue's order
   { id: "meteryard", name: "MeterYard", collection: "meteryard", cover: "13",
     codes: ["2", "3", "4", "10", "13", "14", "19", "20", "22", "24"],
     thumb: code => `/domenica/media/meteryard/${code}-thumb.webp` },
-  { id: "leather-k66", name: "K66", collection: "leather-k66", cover: "K66-40", leather: true,
+  { id: "leather-k66", name: "K66", collection: "leather-k66", cover: "K66-40", leather: true, type: "PVC",
     codes: ["K66-01", "K66-03", "K66-05", "K66-07", "K66-08", "K66-09", "K66-18", "K66-19", "K66-24", "K66-25", "K66-30", "K66-31", "K66-32", "K66-33", "K66-40", "K66-42", "K66-44", "K66-46", "K66-51", "K66-57", "K66-60", "K66-61", "K66-65", "K66-72", "K66-74", "K66-75", "K66-89"],
     thumb: code => `/domenica/media/leather-k66/${code}-thumb.webp` },
-  { id: "leather-368", name: "368", collection: "leather-368", cover: "368-11", leather: true,
+  { id: "leather-368", name: "368", collection: "leather-368", cover: "368-11", leather: true, type: "PU",
     codes: ["368-02", "368-11", "368-15", "368-17", "368-18", "368-22", "368-25", "368-26", "368-28", "368-30", "368-35", "368-48", "368-64", "368-65", "368-67", "368-71", "368-83", "368-86"],
     thumb: code => `/domenica/media/leather-368/${code}-thumb.webp` },
-  { id: "leather-tianya", name: "TIANYA", collection: "leather-tianya", cover: "TIANYA-05", leather: true,
+  { id: "leather-tianya", name: "TIANYA", collection: "leather-tianya", cover: "TIANYA-05", leather: true, type: "PU",
     codes: ["TIANYA-01", "TIANYA-03", "TIANYA-05", "TIANYA-09", "TIANYA-10", "TIANYA-14", "TIANYA-17", "TIANYA-18", "TIANYA-22", "TIANYA-25", "TIANYA-27", "TIANYA-28"],
     thumb: code => `/domenica/media/leather-tianya/${code}-thumb.webp` },
-  { id: "leather-rongyue", name: "RONGYUE", collection: "leather-rongyue", cover: "RONGYUE-01", leather: true,
+  { id: "leather-rongyue", name: "RONGYUE", collection: "leather-rongyue", cover: "RONGYUE-01", leather: true, type: "PU",
     codes: ["RONGYUE-01", "RONGYUE-03", "RONGYUE-04", "RONGYUE-06", "RONGYUE-08", "RONGYUE-10", "RONGYUE-17", "RONGYUE-18", "RONGYUE-20", "RONGYUE-21", "RONGYUE-22"],
     thumb: code => `/domenica/media/leather-rongyue/${code}-thumb.webp` },
 ];
@@ -65,7 +65,7 @@ const scratch = Object.assign(document.createElement("canvas"), { width: WIDTH, 
 function source(key) {
   if (key === BASE) return "/domenica/configurator/base.webp";
   const [first, second, third] = key.split(":");
-  if (first !== "pillow") return `${LAYERS}${first}/${second}/sofa.webp?v=4`;
+  if (first !== "pillow") return `${LAYERS}${first}/${second}/sofa.webp?v=5`;
   return `/domenica/configurator/pillows/${third ? `${second}/${third}` : second}.webp`;
 }
 
@@ -201,7 +201,7 @@ function apply(target, fabric) {
 
 // ---------- the fabric from near ----------
 
-const CLOSE_UPS = new Set(["meteryard"]);            // collections that have close-up renders
+const CLOSE_UPS = new Set(FAMILIES.map(item => item.collection));   // every shade has a close.webp
 const NEAR_TEXT = { ru: ["Вблизи", "Весь диван"], en: ["Close up", "Whole sofa"], hy: ["Մոտիկից", "Ամբողջ բազմոցը"] }[CONFIG.lang];
 const photo = Object.assign(new Image(), { id: "near", alt: "" });
 const closer = Object.assign(document.createElement("button"), { id: "closer", type: "button" });
@@ -702,7 +702,9 @@ for (const kind of ["fabric", "leather"]) {
     name.textContent = item.name;
     const count = document.createElement("small");
     count.textContent = SHELVES.shades(item.codes.length);
-    tab.append(image, name, count);
+    tab.append(image, name);
+    if (item.type) tab.append(Object.assign(document.createElement("small"), { textContent: item.type }));
+    tab.append(count);
     tab.addEventListener("click", () => showFamily(item));
     row.append(tab);
   }
