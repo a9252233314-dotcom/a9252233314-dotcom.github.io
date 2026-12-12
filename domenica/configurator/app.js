@@ -676,10 +676,10 @@ for (const zone of CHIPS) {
 }
 // the collections: a card with a picture each, fabrics and faux leather apart
 const SHELVES = {
-  ru: { fabric: "Коллекции тканей", leather: "Искусственная кожа",
+  ru: { fabric: "Коллекции тканей", leather: "Искусственная кожа · MeterYard",
     shades: n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "оттенок" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "оттенка" : "оттенков"}` },
-  en: { fabric: "Fabric collections", leather: "Faux leather", shades: n => `${n} shades` },
-  hy: { fabric: "Գործվածքների հավաքածուներ", leather: "Արհեստական կաշի", shades: n => `${n} երանգ` },
+  en: { fabric: "Fabric collections", leather: "Faux leather · MeterYard", shades: n => `${n} shades` },
+  hy: { fabric: "Գործվածքների հավաքածուներ", leather: "Արհեստական կաշի · MeterYard", shades: n => `${n} երանգ` },
 }[CONFIG.lang] || {};
 for (const kind of ["fabric", "leather"]) {
   const shelf = document.createElement("div");

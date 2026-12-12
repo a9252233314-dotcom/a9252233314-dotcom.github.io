@@ -227,6 +227,20 @@
     });
   });
 
+  /* ---------- MeterYard panels: the one under the pointer opens ---------- */
+  const panels = document.querySelectorAll(".h-my-panel");
+  const openPanel = panel => panels.forEach(p => p.classList.toggle("is-open", p === panel));
+  panels.forEach(panel => {
+    panel.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") openPanel(panel); });
+    panel.addEventListener("focus", () => { if (panel.matches(":focus-visible")) openPanel(panel); });
+    // by finger the first tap opens the panel, the second follows the link
+    panel.addEventListener("click", e => {
+      if (panel.classList.contains("is-open") || matchMedia("(max-width: 1100px)").matches) return;
+      e.preventDefault();
+      openPanel(panel);
+    });
+  });
+
   /* ---------- fabric or leather ---------- */
   const compare = document.querySelector("[data-compare]");
   if (compare) {
