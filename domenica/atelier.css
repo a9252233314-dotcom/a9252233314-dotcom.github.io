@@ -1,15 +1,17 @@
 /* Public pages of the textile catalogue */
 .atelier {
-  --paper: #f9f7f2;
-  --paper-2: #eee9df;
-  --card: #fffdf8;
-  --ink: #251f20;
-  --ink-2: #605853;
-  --line: #d5cec2;
-  --brand: #522635;
-  --brand-deep: #341923;
-  --on-brand: #f6e7d7;
-  --accent: #81465a;
+  /* the green of the Domenica logo on light, airy paper */
+  --paper: #fbfcfa;
+  --paper-2: #eef3ef;
+  --mint: #e6efe9;
+  --card: #ffffff;
+  --ink: #27302b;
+  --ink-2: #68736c;
+  --line: #dde5df;
+  --brand: #234e3b;
+  --brand-deep: #1b3e2f;
+  --on-brand: #e6efe9;
+  --accent: #6f9783;
   --gutter: clamp(20px, 4.5vw, 80px);
   --wrap: 1580px;
   --radius: 1px;
@@ -20,9 +22,9 @@
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 5px;
+  height: 3px;
   pointer-events: none;
-  background: url("/domenica/media/alba/266.webp") center / 240px auto repeat-x;
+  background: linear-gradient(90deg, var(--accent), var(--brand) 50%, var(--accent));
 }
 .atelier .bar {
   display: grid;
@@ -32,7 +34,7 @@
 }
 .atelier .bar .logo { justify-self: start; }
 .atelier .logo {
-  color: var(--ink);
+  color: var(--brand);
   font-size: clamp(35px, 3.5vw, 55px);
   letter-spacing: -.06em;
   font-weight: 500;
@@ -68,11 +70,12 @@
 .atelier .mobile-nav a { padding: 12px 0; color: var(--ink); }
 .atelier .btn { border-radius: 60px; padding-inline: 24px; font-weight: 600; }
 .atelier .eyebrow { font: 600 11px/1.4 var(--text); letter-spacing: .13em; color: var(--brand); }
-.atelier .site-footer { margin-top: 0; padding: clamp(36px,4vw,68px) 0 20px; background: #302329; color: #f9f4ed; }
-.atelier .foot .logo { color: var(--paper); font-size: clamp(43px, 5.8vw, 86px); }
-.atelier .foot p, .atelier .copy { color: #d7ccc9; }
+.atelier .site-footer { margin-top: 0; padding: clamp(36px,4vw,68px) 0 20px; background: var(--paper-2); color: var(--ink); }
+.atelier .site-footer .foot .logo { color: var(--brand); font-size: clamp(43px, 5.8vw, 86px); }
+.atelier .site-footer .foot p, .atelier .site-footer .copy { color: var(--ink-2); }
+.atelier .site-footer .cols a:hover { color: var(--brand); }
 .atelier .foot p { font-size: 14px; }
-.atelier .copy { border-color: #58474d; }
+.atelier .copy { border-color: #cfdcd3; }
 
 /* Home: the interior and the live material study form one photographic spread. */
 .hero {
@@ -201,8 +204,8 @@
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 5px;
-  background: url("/domenica/media/alba/266.webp") center / 240px auto repeat-x;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--brand) 50%, var(--accent));
 }
 
 @media (max-width: 820px) {
@@ -305,3 +308,16 @@
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+
+/* the Domenica logo: the green circle */
+.atelier .logo, .atelier .site-footer .foot .logo {
+  width: 60px; height: 60px; flex: none;
+  font-size: 0 !important; color: transparent; letter-spacing: 0;
+  background: url("/domenica/logo.png?v=1") center / contain no-repeat;
+}
+.atelier .logo::before { display: none; }
+.atelier .site-footer .foot .logo { width: 120px; height: 120px; margin-bottom: 14px; }
+@media (max-width: 760px) {
+  .atelier .logo { width: 52px; height: 52px; }
+  .atelier .site-footer .foot .logo { width: 96px; height: 96px; }
+}

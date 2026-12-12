@@ -65,7 +65,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
 .config-actions #order { flex-basis: 100%; padding: 12px 18px; background: var(--brand); color: var(--paper); text-decoration: none; border-radius: 6px; font-weight: 600; text-align: center; }
 .config-actions #order:hover { filter: brightness(1.08); }
 #order-dialog { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px rgb(0 0 0 / .3); }
-#order-dialog::backdrop { background: rgb(20 16 12 / .45); }
+#order-dialog::backdrop { background: rgb(30 48 38 / .35); }
 #order-dialog form { position: relative; display: grid; gap: 12px; padding: 22px clamp(16px, 4vw, 28px) 20px; }
 #order-dialog h2 { margin: 0; padding-right: 36px; font: italic 500 clamp(26px, 4vw, 34px)/1.05 var(--display); color: var(--brand); }
 .order-lead { margin: -4px 0 0; color: var(--ink-2); font-size: 14px; }
