@@ -309,16 +309,15 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 
-/* the Domenica logo: a green badge with the word in the header (readable when small),
-   the round logo in the footer */
+/* the Domenica logo: the "d" mark and the word, in the brand green */
 .atelier .logo, .atelier .site-footer .foot .logo {
   flex: none; font-size: 0 !important; color: transparent; letter-spacing: 0;
-  background: center / contain no-repeat;
+  background: url("/domenica/logo-domenica.png?v=1") left center / contain no-repeat;
 }
-.atelier .logo { width: 164px; height: 44px; background-image: url("/domenica/logo-wide.svg?v=1"); }
+.atelier .logo { width: 172px; height: 40px; }
 .atelier .logo::before { display: none; }
-.atelier .site-footer .foot .logo { width: 132px; height: 132px; margin-bottom: 14px; background-image: url("/domenica/logo.svg?v=1"); }
+.atelier .site-footer .foot .logo { width: 258px; height: 60px; margin-bottom: 18px; }
 @media (max-width: 760px) {
-  .atelier .logo { width: 134px; height: 36px; }
-  .atelier .site-footer .foot .logo { width: 110px; height: 110px; }
+  .atelier .logo { width: 138px; height: 32px; }
+  .atelier .site-footer .foot .logo { width: 206px; height: 48px; }
 }
