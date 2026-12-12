@@ -8,6 +8,7 @@ const empty = catalog.querySelector(".empty");
 let shadeUpdates = {};
 
 function showPhotoOrPlaceholder(photo, placeholder) {
+  if (!photo || !placeholder) return;
   function update() {
     const missing = photo.complete && !photo.naturalWidth;
     photo.hidden = missing;

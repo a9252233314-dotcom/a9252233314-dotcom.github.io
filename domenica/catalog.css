@@ -155,3 +155,35 @@
   .card-copy h3 { font-size: 34px; }
   .sample-actions { gap: 6px 12px; }
 }
+
+/* ---------- light intro with the configurator ---------- */
+.catalog-hero { display: grid; gap: clamp(18px, 2.6vw, 34px); margin-bottom: clamp(30px, 4vw, 60px); }
+.catalog-hero-copy { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 40px; }
+.catalog-hero h1 { margin: 0; color: var(--brand); font-size: clamp(44px, 5.4vw, 84px); line-height: .95; letter-spacing: -.04em; text-wrap: balance; }
+:lang(hy) .catalog-hero h1 { font-size: clamp(32px, 3.9vw, 60px); letter-spacing: -.03em; }
+.catalog-hero h1 em { font-weight: inherit; }
+.catalog-hero-copy p { max-width: 38ch; margin: 0; color: var(--ink-2); font-size: clamp(15px, 1.15vw, 17px); }
+
+.tryon { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); background: var(--paper-2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.tryon-photo { display: block; min-height: 100%; }
+.tryon-photo img { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: cover; object-position: 50% 58%; }
+.tryon-body { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: clamp(22px, 3vw, 44px); }
+.tryon-eyebrow { margin: 0; color: var(--brand); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.tryon-title { margin: 0; color: var(--ink); font: italic 500 clamp(30px, 2.8vw, 44px)/1.02 var(--display); letter-spacing: -.02em; }
+:lang(hy) .tryon-title { font-style: normal; font-size: clamp(24px, 2.2vw, 34px); }
+.tryon-text { margin: 0; color: var(--ink-2); font-size: 15px; max-width: 40ch; }
+.tryon-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.tryon-swatches a { display: block; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--line); transition: transform .2s, box-shadow .2s; }
+.tryon-swatches a:hover, .tryon-swatches a:focus-visible { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--brand); }
+.tryon-swatches img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tryon-btn { align-self: flex-start; margin-top: 6px; }
+
+@media (max-width: 800px) {
+  .catalog-hero { margin-bottom: 22px; gap: 14px; }
+  .catalog-hero h1 { font-size: clamp(38px, 10vw, 54px); }
+  :lang(hy) .catalog-hero h1 { font-size: clamp(28px, 7.6vw, 40px); }
+  .tryon { grid-template-columns: 1fr; border-radius: 12px; }
+  .tryon-photo img { min-height: 0; aspect-ratio: 16 / 10; }
+  .tryon-body { padding: 18px 18px 20px; gap: 10px; }
+  .tryon-btn { align-self: stretch; }
+}
