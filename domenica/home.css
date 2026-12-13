@@ -203,6 +203,7 @@
 }
 .h-card:hover .h-card-sheen { opacity: 1; }
 .h-card-index { position: absolute; left: 12px; top: 12px; padding: 2px 9px 3px; background: rgba(251,252,250,.86); color: var(--brand); font: italic 500 18px var(--display); font-variant-numeric: lining-nums; }
+.h-card { align-content: start; }
 .h-card-copy { display: grid; gap: 4px; }
 .h-card-kind { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 :lang(hy) .h-card-kind { letter-spacing: .02em; }

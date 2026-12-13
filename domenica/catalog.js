@@ -94,6 +94,12 @@ const cards = [...catalog.querySelectorAll(".card")].map(collectionCard);
 function render(resetSelection = false) {
   const visible = cards.map(renderCard => renderCard(resetSelection));
   empty.hidden = visible.some(Boolean);
+  // a shelf heading goes when the colour filter leaves nothing under it
+  for (const heading of catalog.querySelectorAll(".card-group")) {
+    let next = heading.nextElementSibling, shown = false;
+    while (next && next.classList.contains("card")) { shown ||= !next.hidden; next = next.nextElementSibling; }
+    heading.hidden = !shown;
+  }
 }
 
 color.value = [...color.options].some(option => option.value === params.get("color")) ? params.get("color") : "";

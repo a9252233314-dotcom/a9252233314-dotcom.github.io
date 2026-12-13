@@ -81,8 +81,7 @@
       const url = chip.dataset.sofa;
       const title = chip.dataset.name + (chip.dataset.name.startsWith("MeterYard") ? "-" : " ") + chip.dataset.label;
       sofaLink.href = `/domenica/${lang}/simulator/?fabric=${chip.dataset.slug}&color=${encodeURIComponent(chip.dataset.code)}`;
-      const page = chip.dataset.slug.startsWith("leather-") ? "meteryard" : chip.dataset.slug;   // the leathers are MeterYard's
-      fabricLink.href = `/domenica/${lang}/fabric/${page}/?color=${encodeURIComponent(chip.dataset.code)}`;
+      fabricLink.href = `/domenica/${lang}/fabric/${chip.dataset.slug}/?color=${encodeURIComponent(chip.dataset.code)}`;
       const name = fabricLink.querySelector("b"), kind = fabricLink.querySelector("span");
       if (!calm) {
         name.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-60%)", opacity: 0 }], { duration: 180, easing: "ease-in" })
