@@ -24,4 +24,16 @@ if (product && code && match) {
   new MutationObserver(update).observe(code, { childList: true, characterData: true, subtree: true });
   const anchor = document.querySelector(".sample-button") || document.querySelector(".selection");
   anchor.before(link);
+
+  // YANKI is also rendered in a whole room: walls and floor can be changed there
+  if (collection === "yanki") {
+    const room = document.createElement("a");
+    room.className = "btn try-on";
+    room.style.cssText = "width:100%;margin:0 0 10px;box-sizing:border-box;background:transparent;color:inherit;border:1px solid currentColor";
+    room.textContent = { ru: "Посмотреть в комнате", en: "See it in a room", hy: "Տեսնել սենյակում" }[lang];
+    const follow = () => { room.href = `/domenica/${lang}/room/?fab=${encodeURIComponent(code.textContent.trim())}`; };
+    follow();
+    new MutationObserver(follow).observe(code, { childList: true, characterData: true, subtree: true });
+    link.after(room);
+  }
 }
