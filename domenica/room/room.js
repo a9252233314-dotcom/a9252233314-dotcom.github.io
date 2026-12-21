@@ -4,7 +4,7 @@
 // The choice lives in the address (?fab=&wall=&floor=&rug=0), so a link opens the same room.
 (() => {
   const lang = ["en", "hy"].find(l => document.documentElement.lang.startsWith(l)) || "ru";
-  const IMG = "/domenica/room/img/", V = "?v=1", W = 1280, H = 720;
+  const IMG = "/domenica/room/img/", V = "?v=2", W = 1280, H = 720;
 
   const FABRICS = ["55-19", "01-06", "01-01", "01-03", "01-04", "14-01", "14-02", "55-05", "55-07", "55-11", "55-14", "55-18"];
   const PAINT = [["cream", [232, 221, 200]], ["sand", [214, 192, 160]], ["rose", [212, 172, 164]], ["terra", [188, 128, 100]],
