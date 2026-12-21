@@ -29,7 +29,7 @@
       tabs: { fab: "Ткань дивана", wall: "Стены", floor: "Пол" }, paint: "Краска", material: "Материал",
       rugOff: "Убрать ковёр", rugOn: "Вернуть ковёр", reset: "Сначала", share: "Поделиться", copied: "Ссылка скопирована",
       loading: "Загружаю…", failed: "Не загрузилось. Нажмите ещё раз.", baseFab: "Светлое букле", baseFloor: "Ёлочка, дуб",
-      fabHead: "Ткань", leatherHead: "Кожа", other: "Крупнее и по частям — на диване", sample: "Эта ткань в каталоге",
+      fabHead: "Ткани", leatherHead: "Искусственная кожа", other: "Крупнее и по частям — на диване", sample: "Эта ткань в каталоге",
       paintN: { white: "Белый", cream: "Тёплый крем", sand: "Песочный", rose: "Пыльная роза", terra: "Терракота", sage: "Шалфей",
         olive: "Оливковый", green: "Глубокий зелёный", blue: "Пыльно-голубой", graphite: "Графит" },
       wallN: { plaster: "Декоративная штукатурка", venetian: "Фактурная глина", concrete: "Бетон", brick_white: "Белый кирпич",
@@ -44,7 +44,7 @@
       tabs: { fab: "Sofa fabric", wall: "Walls", floor: "Floor" }, paint: "Paint", material: "Material",
       rugOff: "Remove the rug", rugOn: "Bring the rug back", reset: "Start over", share: "Share", copied: "Link copied",
       loading: "Loading…", failed: "Did not load. Tap again.", baseFab: "Light bouclé", baseFloor: "Oak herringbone",
-      fabHead: "Fabric", leatherHead: "Leather", other: "Larger, part by part — on the sofa", sample: "This fabric in the catalogue",
+      fabHead: "Fabrics", leatherHead: "Faux leather", other: "Larger, part by part — on the sofa", sample: "This fabric in the catalogue",
       paintN: { white: "White", cream: "Warm cream", sand: "Sand", rose: "Dusty rose", terra: "Terracotta", sage: "Sage",
         olive: "Olive", green: "Deep green", blue: "Dusty blue", graphite: "Graphite" },
       wallN: { plaster: "Decorative plaster", venetian: "Textured clay", concrete: "Concrete", brick_white: "White brick",
@@ -59,7 +59,7 @@
       tabs: { fab: "Բազմոցի կտոր", wall: "Պատեր", floor: "Հատակ" }, paint: "Ներկ", material: "Նյութ",
       rugOff: "Հանել գորգը", rugOn: "Վերադարձնել գորգը", reset: "Սկզբից", share: "Կիսվել", copied: "Հղումը պատճենված է",
       loading: "Բեռնվում է…", failed: "Չբեռնվեց։ Սեղմեք նորից։", baseFab: "Բաց բուկլե", baseFloor: "Կաղնե եղևնաձև",
-      fabHead: "Կտոր", leatherHead: "Կաշի", other: "Ավելի խոշոր, մաս առ մաս՝ բազմոցի վրա", sample: "Այս կտորը կատալոգում",
+      fabHead: "Գործվածքներ", leatherHead: "Արհեստական կաշի", other: "Ավելի խոշոր, մաս առ մաս՝ բազմոցի վրա", sample: "Այս կտորը կատալոգում",
       paintN: { white: "Սպիտակ", cream: "Տաք կրեմ", sand: "Ավազագույն", rose: "Փոշոտ վարդագույն", terra: "Տեռակոտա", sage: "Եղեսպակագույն",
         olive: "Ձիթապտղագույն", green: "Մուգ կանաչ", blue: "Փոշոտ երկնագույն", graphite: "Գրաֆիտ" },
       wallN: { plaster: "Դեկորատիվ սվաղ", venetian: "Ռելիեֆային կավ", concrete: "Բետոն", brick_white: "Սպիտակ աղյուս",
@@ -72,6 +72,19 @@
         terracotta: "Տեռակոտա քար" },
     },
   }[lang];
+
+  T.shades = lang === "ru" ? n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "оттенок" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "оттенка" : "оттенков"}`
+    : lang === "en" ? n => `${n} shades` : n => `${n} երանգ`;
+  const media = (id, code) => `/domenica/media/${id}/${code}-thumb.webp`;
+  const CARDS = {
+    monaco: { name: "Monaco", type: { ru: "велюр", en: "velour", hy: "թավիշ" }[lang], img: media("monaco", "66") },
+    yanki: { name: "YANKI", type: { ru: "букле", en: "bouclé", hy: "բուկլե" }[lang], img: IMG + "s_t_01-06.webp" + V },
+    meteryard: { name: "MeterYard WD24107A", img: media("meteryard", "13") },
+    "leather-k66": { name: "MeterYard K66", type: "PVC", img: media("leather-k66", "K66-40") },
+    "leather-368": { name: "MeterYard 368", type: "PU", img: media("leather-368", "368-11") },
+    "leather-rongyue": { name: "MeterYard RY", type: "PU", img: media("leather-rongyue", "RY-01") },
+    "leather-tianya": { name: "MeterYard TY", type: "PU", img: media("leather-tianya", "TY-05") },
+  };
 
   const GROUPS = {
     fab: [{ items: [{ key: "", name: T.baseFab, sw: "s_sofa" }] }, ...FAMILIES.map(f => ({ family: f, items: f.codes.map(code => ({
@@ -159,15 +172,22 @@
 
   const items = $("room-items");
   function render() {
+    const scrolled = [".room-cat", ".room-strip"].map(sel => items.querySelector(sel)?.scrollLeft || 0);
+    const shown = items.dataset.family;
     items.textContent = "";
     let groups = GROUPS[state.tab];
-    if (state.tab === "fab") {
+    if (state.tab === "fab") {       // the same catalogue menu as on the sofa: a card per collection, then its shades
+      const cat = items.appendChild(Object.assign(document.createElement("div"), { className: "room-cat" }));
       for (const leather of [false, true]) {
-        items.appendChild(Object.assign(document.createElement("p"), { className: "room-group", textContent: leather ? T.leatherHead : T.fabHead }));
-        const row = items.appendChild(Object.assign(document.createElement("div"), { className: "room-fams", role: "group" }));
+        const shelf = cat.appendChild(Object.assign(document.createElement("div"), { className: "room-shelf" }));
+        shelf.appendChild(Object.assign(document.createElement("h2"), { textContent: leather ? T.leatherHead : T.fabHead }));
+        const row = shelf.appendChild(document.createElement("div"));
         for (const f of FAMILIES.filter(x => x.leather === leather)) {
-          const b = row.appendChild(Object.assign(document.createElement("button"), { type: "button", textContent: f.name }));
-          b.appendChild(Object.assign(document.createElement("small"), { textContent: f.codes.length }));
+          const b = row.appendChild(Object.assign(document.createElement("button"), { type: "button" }));
+          b.appendChild(Object.assign(new Image(), { src: CARDS[f.id].img, alt: "" }));
+          b.appendChild(Object.assign(document.createElement("b"), { textContent: CARDS[f.id].name }));
+          if (CARDS[f.id].type) b.appendChild(Object.assign(document.createElement("small"), { textContent: CARDS[f.id].type }));
+          b.appendChild(Object.assign(document.createElement("small"), { textContent: T.shades(f.codes.length) }));
           b.setAttribute("aria-pressed", String(state.family === f.id));
           b.onclick = () => { state.family = f.id; render(); };
         }
@@ -176,13 +196,14 @@
     }
     for (const g of groups) {
       if (g.title) items.appendChild(Object.assign(document.createElement("p"), { className: "room-group", textContent: g.title }));
-      const grid = items.appendChild(Object.assign(document.createElement("div"), { className: "room-grid-items", role: "group" }));
+      const grid = items.appendChild(Object.assign(document.createElement("div"), { className: "room-grid-items" + (state.tab === "fab" ? " room-strip" : ""), role: "group" }));
       for (const it of g.items) {
         const b = grid.appendChild(Object.assign(document.createElement("button"), { type: "button", className: "room-chip" }));
         const sw = b.appendChild(document.createElement("i"));
         if (it.color) sw.style.backgroundColor = it.color;
         else sw.style.backgroundImage = `url("${it.thumb || IMG + it.sw + ".webp" + V}")`;
-        b.appendChild(Object.assign(document.createElement("span"), { textContent: it.name }));
+        b.appendChild(Object.assign(document.createElement("span"), { textContent: it.code || it.name }));
+        b.title = it.name;
         b.setAttribute("aria-pressed", String(state[state.tab] === it.key));
         b.onclick = () => { state[state.tab] = it.key; render(); draw(); };
       }
@@ -191,6 +212,10 @@
       const a = items.appendChild(Object.assign(document.createElement("a"), { className: "room-more", textContent: T.other + " →" }));
       a.href = `/domenica/${lang}/simulator/`;
     }
+    items.dataset.family = state.family;
+    const cat = items.querySelector(".room-cat"), strip = items.querySelector(".room-strip");
+    if (cat) cat.scrollLeft = scrolled[0];
+    if (strip && shown === state.family) strip.scrollLeft = scrolled[1];
     document.querySelectorAll("[data-room-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.roomTab === state.tab)));
     const rug = $("room-rug");
     rug.textContent = state.rug ? T.rugOff : T.rugOn;

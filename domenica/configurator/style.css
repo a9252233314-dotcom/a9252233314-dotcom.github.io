@@ -55,7 +55,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   #tabs button b { font-size: 11.5px; }
   #tabs button small { font-size: 10px; }
   .shelf { flex: none; }
-  .shelf > div { grid-template-columns: repeat(4, 70px); gap: 7px; }
+  .shelf > div { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 70px; gap: 7px; }
   #swatches { display: flex; overflow-x: auto; gap: 10px; padding: 6px 4px 10px; }
   /* a sideways swipe scrolls the strip, a pull towards the sofa takes the sample */
   .swatch { flex: 0 0 68px; touch-action: pan-x; }
