@@ -4,9 +4,19 @@
 // The choice lives in the address (?fab=&wall=&floor=&rug=0), so a link opens the same room.
 (() => {
   const lang = ["en", "hy"].find(l => document.documentElement.lang.startsWith(l)) || "ru";
-  const IMG = "/domenica/room/img/", V = "?v=2", W = 1280, H = 720;
+  const IMG = "/domenica/room/img/", V = "?v=3", W = 1280, H = 720;
 
-  const FABRICS = ["55-19", "01-06", "01-01", "01-03", "01-04", "14-01", "14-02", "55-05", "55-07", "55-11", "55-14", "55-18"];
+  // the collections in the catalogue's order; YANKI keys stay the bare code, so old links still open
+  const FAMILIES = [
+    ["monaco", "Monaco", "monaco-", "6 7 11 18 24 25 27 29 36 40 47 48 49 66 68 76 80 82 87 90 152-66 152-80 152-95"],
+    ["yanki", "YANKI", "", "01-06 01-03 01-04 14-01 55-14 14-02 55-11 55-05 55-07 55-18 01-01 55-19"],
+    ["meteryard", "WD24107A", "meteryard-", "2 3 4 10 13 14 19 20 22 24"],
+    ["leather-k66", "K66", "", "01 03 05 07 08 09 18 19 24 25 30 31 32 33 40 42 44 46 51 57 60 61 65 72 74 75 89", "K66-"],
+    ["leather-368", "368", "", "02 11 15 17 18 22 25 26 28 30 35 48 64 65 67 71 83 86", "368-"],
+    ["leather-rongyue", "RY", "", "01 03 04 06 08 10 17 18 20 21 22", "RY-"],
+    ["leather-tianya", "TY", "", "01 03 05 09 10 14 17 18 22 25 27 28", "TY-"],
+  ].map(([id, name, prefix, list, head = ""]) => ({ id, name, leather: id.startsWith("leather-"),
+    codes: list.split(" ").map(c => head + c), prefix }));
   const PAINT = [["cream", [232, 221, 200]], ["sand", [214, 192, 160]], ["rose", [212, 172, 164]], ["terra", [188, 128, 100]],
     ["sage", [170, 183, 156]], ["olive", [150, 148, 112]], ["green", [98, 116, 100]], ["blue", [156, 176, 190]], ["graphite", [108, 106, 104]]];
   const WALLS = ["plaster", "venetian", "concrete", "brick_white", "brick_red", "sandstone", "stone", "marble", "slats_oak", "slats_dark",
@@ -19,7 +29,7 @@
       tabs: { fab: "Ткань дивана", wall: "Стены", floor: "Пол" }, paint: "Краска", material: "Материал",
       rugOff: "Убрать ковёр", rugOn: "Вернуть ковёр", reset: "Сначала", share: "Поделиться", copied: "Ссылка скопирована",
       loading: "Загружаю…", failed: "Не загрузилось. Нажмите ещё раз.", baseFab: "Светлое букле", baseFloor: "Ёлочка, дуб",
-      fabHead: "YANKI · мебельное букле", other: "Другие ткани и кожа — на диване", sample: "Эта ткань в каталоге",
+      fabHead: "Ткань", leatherHead: "Кожа", other: "Крупнее и по частям — на диване", sample: "Эта ткань в каталоге",
       paintN: { white: "Белый", cream: "Тёплый крем", sand: "Песочный", rose: "Пыльная роза", terra: "Терракота", sage: "Шалфей",
         olive: "Оливковый", green: "Глубокий зелёный", blue: "Пыльно-голубой", graphite: "Графит" },
       wallN: { plaster: "Декоративная штукатурка", venetian: "Фактурная глина", concrete: "Бетон", brick_white: "Белый кирпич",
@@ -34,7 +44,7 @@
       tabs: { fab: "Sofa fabric", wall: "Walls", floor: "Floor" }, paint: "Paint", material: "Material",
       rugOff: "Remove the rug", rugOn: "Bring the rug back", reset: "Start over", share: "Share", copied: "Link copied",
       loading: "Loading…", failed: "Did not load. Tap again.", baseFab: "Light bouclé", baseFloor: "Oak herringbone",
-      fabHead: "YANKI · furniture bouclé", other: "Other fabrics and leather — on the sofa", sample: "This fabric in the catalogue",
+      fabHead: "Fabric", leatherHead: "Leather", other: "Larger, part by part — on the sofa", sample: "This fabric in the catalogue",
       paintN: { white: "White", cream: "Warm cream", sand: "Sand", rose: "Dusty rose", terra: "Terracotta", sage: "Sage",
         olive: "Olive", green: "Deep green", blue: "Dusty blue", graphite: "Graphite" },
       wallN: { plaster: "Decorative plaster", venetian: "Textured clay", concrete: "Concrete", brick_white: "White brick",
@@ -49,7 +59,7 @@
       tabs: { fab: "Բազմոցի կտոր", wall: "Պատեր", floor: "Հատակ" }, paint: "Ներկ", material: "Նյութ",
       rugOff: "Հանել գորգը", rugOn: "Վերադարձնել գորգը", reset: "Սկզբից", share: "Կիսվել", copied: "Հղումը պատճենված է",
       loading: "Բեռնվում է…", failed: "Չբեռնվեց։ Սեղմեք նորից։", baseFab: "Բաց բուկլե", baseFloor: "Կաղնե եղևնաձև",
-      fabHead: "YANKI · կահույքի բուկլե", other: "Մյուս կտորներն ու կաշին՝ բազմոցի վրա", sample: "Այս կտորը կատալոգում",
+      fabHead: "Կտոր", leatherHead: "Կաշի", other: "Ավելի խոշոր, մաս առ մաս՝ բազմոցի վրա", sample: "Այս կտորը կատալոգում",
       paintN: { white: "Սպիտակ", cream: "Տաք կրեմ", sand: "Ավազագույն", rose: "Փոշոտ վարդագույն", terra: "Տեռակոտա", sage: "Եղեսպակագույն",
         olive: "Ձիթապտղագույն", green: "Մուգ կանաչ", blue: "Փոշոտ երկնագույն", graphite: "Գրաֆիտ" },
       wallN: { plaster: "Դեկորատիվ սվաղ", venetian: "Ռելիեֆային կավ", concrete: "Բետոն", brick_white: "Սպիտակ աղյուս",
@@ -64,7 +74,10 @@
   }[lang];
 
   const GROUPS = {
-    fab: [{ title: T.fabHead, items: [{ key: "", name: T.baseFab, sw: "s_sofa" }, ...FABRICS.map(c => ({ key: c, name: "YANKI " + c, sw: "s_t_" + c }))] }],
+    fab: [{ items: [{ key: "", name: T.baseFab, sw: "s_sofa" }] }, ...FAMILIES.map(f => ({ family: f, items: f.codes.map(code => ({
+      key: f.prefix + code, code, family: f,
+      name: f.id === "yanki" || f.id === "monaco" ? `${f.name} ${code}` : f.id === "meteryard" ? `MeterYard-${code}` : `MeterYard ${code}`,
+      ...(f.id === "yanki" ? { sw: "s_t_" + code } : { thumb: `/domenica/media/${f.id}/${code}-thumb.webp` }) })) }))],
     wall: [
       { title: T.paint, items: [{ key: "", name: T.paintN.white, color: "#e6e1d8" }, ...PAINT.map(([id, c]) => ({ key: "c_" + id, name: T.paintN[id], color: `rgb(${c})` }))] },
       { title: T.material, items: WALLS.map(id => ({ key: "w_" + id, name: T.wallN[id], sw: "s_w_" + id })) },
@@ -72,7 +85,8 @@
     floor: [{ items: [{ key: "", name: T.baseFloor, sw: "s_floor" }, ...FLOORS.map(id => ({ key: id, name: T.floorN[id], sw: "s_f_" + id }))] }],
   };
   const valid = tab => new Set(GROUPS[tab].flatMap(g => g.items.map(i => i.key)));
-  const nameOf = (tab, key) => GROUPS[tab].flatMap(g => g.items).find(i => i.key === key)?.name || "";
+  const itemOf = (tab, key) => GROUPS[tab].flatMap(g => g.items).find(i => i.key === key);
+  const nameOf = (tab, key) => itemOf(tab, key)?.name || "";
 
   const $ = id => document.getElementById(id);
   const cv = $("room"), ctx = cv.getContext("2d"), wait = $("room-wait");
@@ -82,9 +96,13 @@
   const pick = (tab, v) => (valid(tab).has(v) ? v : "");
   const state = { tab: "fab", fab: pick("fab", q.get("fab") || ""), wall: pick("wall", q.get("wall") || ""), floor: pick("floor", q.get("floor") || ""), rug: q.get("rug") !== "0" };
   if (q.get("tab") in GROUPS) state.tab = q.get("tab");
+  state.family = itemOf("fab", state.fab)?.family?.id || "monaco";
   let job = 0;
 
   const pixels = key => {
+    const kept = cache.get(key);
+    if (kept) { cache.delete(key); cache.set(key, kept); }
+    for (const old of cache.keys()) { if (cache.size < 24) break; cache.delete(old); }
     if (!cache.has(key)) cache.set(key, new Promise((ok, no) => {
       const im = new Image();
       im.decoding = "async";
@@ -128,27 +146,42 @@
     if (state.floor) u.set("floor", state.floor);
     if (!state.rug) u.set("rug", "0");
     history.replaceState(null, "", location.pathname + (u.size ? "?" + u : ""));
-    // the sofa switch carries a YANKI shade over; the catalogue link opens the shade
+    // the sofa switch carries the shade over; the catalogue link opens it
+    const shade = itemOf("fab", state.fab);
     const sofa = document.querySelector("[data-sofa-link]");
-    if (sofa) sofa.href = `/domenica/${lang}/simulator/` + (state.fab ? `?fabric=yanki&color=${state.fab}` : "");
+    if (sofa) sofa.href = `/domenica/${lang}/simulator/` + (shade?.family ? `?fabric=${shade.family.id}&color=${shade.code}` : "");
     const sample = $("room-sample");
-    sample.hidden = !state.fab;
-    if (state.fab) sample.href = `/domenica/${lang}/fabric/yanki/?color=${state.fab}`;
-    $("room-now").textContent = [state.fab ? "YANKI " + state.fab : T.baseFab, nameOf("wall", state.wall), nameOf("floor", state.floor)].join(" · ");
+    sample.hidden = !shade?.family;
+    if (shade?.family) sample.href = `/domenica/${lang}/fabric/${shade.family.id}/?color=${shade.code}`;
+    $("room-now").textContent = [state.fab ? shade.name : T.baseFab, nameOf("wall", state.wall), nameOf("floor", state.floor)].join(" · ");
     cv.setAttribute("aria-label", $("room-now").textContent);
   }
 
   const items = $("room-items");
   function render() {
     items.textContent = "";
-    for (const g of GROUPS[state.tab]) {
+    let groups = GROUPS[state.tab];
+    if (state.tab === "fab") {
+      for (const leather of [false, true]) {
+        items.appendChild(Object.assign(document.createElement("p"), { className: "room-group", textContent: leather ? T.leatherHead : T.fabHead }));
+        const row = items.appendChild(Object.assign(document.createElement("div"), { className: "room-fams", role: "group" }));
+        for (const f of FAMILIES.filter(x => x.leather === leather)) {
+          const b = row.appendChild(Object.assign(document.createElement("button"), { type: "button", textContent: f.name }));
+          b.appendChild(Object.assign(document.createElement("small"), { textContent: f.codes.length }));
+          b.setAttribute("aria-pressed", String(state.family === f.id));
+          b.onclick = () => { state.family = f.id; render(); };
+        }
+      }
+      groups = [{ items: [...groups[0].items, ...groups.find(g => g.family?.id === state.family).items] }];
+    }
+    for (const g of groups) {
       if (g.title) items.appendChild(Object.assign(document.createElement("p"), { className: "room-group", textContent: g.title }));
       const grid = items.appendChild(Object.assign(document.createElement("div"), { className: "room-grid-items", role: "group" }));
       for (const it of g.items) {
         const b = grid.appendChild(Object.assign(document.createElement("button"), { type: "button", className: "room-chip" }));
         const sw = b.appendChild(document.createElement("i"));
         if (it.color) sw.style.backgroundColor = it.color;
-        else sw.style.backgroundImage = `url("${IMG}${it.sw}.webp${V}")`;
+        else sw.style.backgroundImage = `url("${it.thumb || IMG + it.sw + ".webp" + V}")`;
         b.appendChild(Object.assign(document.createElement("span"), { textContent: it.name }));
         b.setAttribute("aria-pressed", String(state[state.tab] === it.key));
         b.onclick = () => { state[state.tab] = it.key; render(); draw(); };
@@ -166,7 +199,13 @@
   }
 
   document.querySelectorAll("[data-room-tab]").forEach(b => {
-    b.textContent = T.tabs[b.dataset.roomTab];
+    const icon = {   // fabric swatch, brick wall, floor tiles
+      fab: "M5 4h14v16l-2.3-1.6L14.3 20 12 18.4 9.7 20l-2.4-1.6L5 20zM8.5 8.5h7M8.5 12.5h7",
+      wall: "M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19",
+      floor: "M2 19L7 6h10l5 13zM4.6 12.3h14.8M12 6v13",
+    }[b.dataset.roomTab];
+    b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icon}"/></svg><span></span>`;
+    b.lastChild.textContent = T.tabs[b.dataset.roomTab];
     b.onclick = () => { state.tab = b.dataset.roomTab; render(); };
   });
   $("room-rug").onclick = () => { state.rug = !state.rug; render(); draw(); };
@@ -184,10 +223,19 @@
       setTimeout(() => (share.textContent = T.share), 1800);
     } catch {}
   };
-  window.komnata = set => { Object.assign(state, set); render(); return draw(); };   // for checks
+  // on a phone the picture sticks right under the site header while it is shown
+  const stage = document.querySelector(".room-stage"), head = document.querySelector("body > header");
+  if (head) {
+    const place = () => stage.style.setProperty("--head", Math.max(0, Math.round(head.getBoundingClientRect().bottom)) + "px");
+    addEventListener("scroll", place, { passive: true });
+    addEventListener("resize", place);
+    head.addEventListener("transitionend", place);
+    place();
+  }
+  window.komnata = set => { Object.assign(state, set); if ("fab" in set) state.family = itemOf("fab", state.fab)?.family?.id || state.family; render(); return draw(); };   // for checks
   render();
   draw();
   // the rest of the base frames load quietly, so the first taps are quick
   const idle = window.requestIdleCallback || (f => setTimeout(f, 800));
-  idle(() => ["base_nr", "t_" + FABRICS[0]].forEach(k => pixels(k).catch(() => {})));
+  idle(() => ["base_nr"].forEach(k => pixels(k).catch(() => {})));
 })();

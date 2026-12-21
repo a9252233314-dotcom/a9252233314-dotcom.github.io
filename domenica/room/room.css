@@ -2,14 +2,18 @@
 
 /* ---- switch between the two configurators ---- */
 .cfg-switch { display: grid; grid-template-columns: 1fr 1fr; max-width: 620px; margin: 0 0 clamp(22px, 3vw, 36px); border: 1px solid var(--line); }
-.cfg-switch a { display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; color: var(--ink); text-decoration: none; position: relative; transition: background .25s, color .25s; }
+.cfg-switch a { display: flex; align-items: center; gap: 14px; padding: 14px 18px; color: var(--ink); text-decoration: none; position: relative; transition: background .25s, color .25s; }
+.cfg-switch span:not(.new) { display: flex; flex-direction: column; gap: 2px; }
+.cfg-switch svg { width: 42px; height: 42px; flex: none; color: var(--accent); }
+.cfg-switch a[aria-current="page"] svg { color: #7f6236; }
+.cfg-switch a:not([aria-current]) { background: rgba(210, 176, 124, .1); box-shadow: inset 0 0 0 1px var(--accent); padding-right: 40px; }
 .cfg-switch a + a { border-left: 1px solid var(--line); }
 .cfg-switch b { font: 500 clamp(22px, 2.2vw, 28px)/1.1 var(--serif); letter-spacing: .01em; }
 .cfg-switch small { font: 500 11px/1.4 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
 :lang(hy) .cfg-switch small { font-size: 12.5px; letter-spacing: .03em; text-transform: none; }
 .cfg-switch a[aria-current="page"] { background: #eee9e0; color: #1c1915; }
 .cfg-switch a[aria-current="page"] small { color: #7f6236; }
-.cfg-switch a:not([aria-current]):hover { background: rgba(237, 230, 218, .06); }
+.cfg-switch a:not([aria-current]):hover { background: rgba(210, 176, 124, .2); }
 .cfg-switch a:not([aria-current])::after { content: "→"; position: absolute; right: 16px; top: 50%; translate: 0 -50%; color: var(--accent); font-size: 20px; transition: translate .25s; }
 .cfg-switch a:not([aria-current]):hover::after { translate: 5px -50%; }
 .cfg-switch .new { display: inline-block; margin-left: 8px; padding: 1px 6px; background: var(--accent); color: #1c1915; font: 600 10px/1.5 var(--text); letter-spacing: .12em; vertical-align: middle; }
@@ -30,9 +34,14 @@
 
 .room-panel { --ink: #1c1915; --ink-2: #5e564b; --line: rgba(28, 25, 21, .16); }
 .room-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); margin-bottom: 14px; }
-.room-tabs button { font: 600 13.5px/1.2 var(--text); padding: 11px 6px; background: none; color: var(--ink); border: 0; cursor: pointer; }
+.room-tabs svg { width: 30px; height: 30px; }
+.room-tabs button { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 600 13.5px/1.2 var(--text); padding: 11px 6px; background: none; color: var(--ink); border: 0; cursor: pointer; }
 .room-tabs button + button { border-left: 1px solid var(--line); }
 .room-tabs button[aria-selected="true"] { background: #1c1915; color: #eee9e0; }
+.room-fams { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.room-fams button { font: 600 13px/1.2 var(--text); padding: 8px 11px; background: none; border: 1px solid var(--line); color: var(--ink); cursor: pointer; }
+.room-fams button small { font-weight: 500; margin-left: 6px; opacity: .6; }
+.room-fams button[aria-pressed="true"] { background: #1c1915; color: #eee9e0; }
 .room-group { font: 500 11px/1.4 var(--text); letter-spacing: .22em; text-transform: uppercase; color: #7f6236; margin: 4px 0 8px; }
 :lang(hy) .room-group { font-size: 13px; letter-spacing: .04em; text-transform: none; }
 .room-group + .room-grid-items, .room-grid-items { margin-bottom: 14px; }
@@ -52,11 +61,14 @@
 
 @media (max-width: 900px) {
   .room-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .room-stage { top: 0; z-index: 5; background: var(--paper); margin-inline: calc(var(--gutter) * -1); padding: 0 0 8px; }
+  .room-stage { top: var(--head, 0px); z-index: 5; background: var(--paper); margin-inline: calc(var(--gutter) * -1); padding: 0 0 8px; }
   .room-now { padding-inline: var(--gutter); font-size: 13px; }
   .cfg-switch { max-width: none; }
   .cfg-switch a { padding: 11px 14px; }
-  .cfg-switch a:not([aria-current])::after { display: none; }
+  .cfg-switch a { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .cfg-switch a:not([aria-current]) { padding-right: 14px; }
+  .cfg-switch a:not([aria-current])::after { top: 14px; right: 14px; translate: 0; }
+  .cfg-switch svg { width: 36px; height: 36px; }
 
 }
 
