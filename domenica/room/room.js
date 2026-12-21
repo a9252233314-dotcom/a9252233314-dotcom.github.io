@@ -4,7 +4,7 @@
 // The choice lives in the address (?fab=&wall=&floor=&rug=0), so a link opens the same room.
 (() => {
   const lang = ["en", "hy"].find(l => document.documentElement.lang.startsWith(l)) || "ru";
-  const IMG = "/domenica/room/img/", V = "?v=3", W = 1280, H = 720;
+  const IMG = "/domenica/room/img/", V = "?v=4", W = 1280, H = 720;
 
   // the collections in the catalogue's order; YANKI keys stay the bare code, so old links still open
   const FAMILIES = [
